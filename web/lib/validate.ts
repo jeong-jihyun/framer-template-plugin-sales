@@ -11,3 +11,34 @@ export function goalError(v: string): string | null {
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** 로그인 뒤 돌아갈 곳. 우리 사이트 안 주소만 허용한다. */
 export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\])/.test(n) ? n : "/");
+
+const len = (s: string) => [...s.trim()].length;
+export type AssetText = { name: string; qty: string; license: string; evidence: string; expiresAt: string };
+export function assetErrors(a: AssetText): Partial<Record<keyof AssetText, string>> {
+  const e: Partial<Record<keyof AssetText, string>> = {};
+  if (len(a.name) < 1) e.name = "자산 이름을 적어 주세요";
+  else if (len(a.name) > 60) e.name = "자산 이름을 60자 안으로 적어 주세요";
+  if (!/^\d{1,4}$/.test(a.qty.trim()) || Number(a.qty) < 1) e.qty = "개수는 1부터 9,999 사이 숫자로 적어 주세요";
+  if (len(a.license) > 100) e.license = "라이선스 종류를 100자 안으로 적어 주세요";
+  if (len(a.evidence) > 500) e.evidence = "출처를 500자 안으로 적어 주세요";
+  if (a.expiresAt && (!/^\d{4}-\d{2}-\d{2}$/.test(a.expiresAt) || new Date(`${a.expiresAt}T00:00:00Z`).toJSON()?.slice(0, 10) !== a.expiresAt)) e.expiresAt = "기한 날짜를 다시 골라 주세요";
+  return e;
+}
+export type ItemText = { name: string; priceText: string; pages: string; compat: string; licenseText: string };
+export function itemErrors(i: ItemText): Partial<Record<keyof ItemText, string>> {
+  const e: Partial<Record<keyof ItemText, string>> = {};
+  const n = itemNameError(i.name);
+  if (n) e.name = n;
+  if (len(i.priceText) > 30) e.priceText = "가격을 30자 안으로 적어 주세요";
+  if (i.pages.trim() && (!/^\d{1,3}$/.test(i.pages.trim()) || Number(i.pages) < 1)) e.pages = "페이지 수는 1부터 999 사이 숫자로 적어 주세요";
+  if (len(i.compat) > 60) e.compat = "호환 버전을 60자 안으로 적어 주세요";
+  if (len(i.licenseText) > 500) e.licenseText = "라이선스 문구를 500자 안으로 적어 주세요";
+  return e;
+}
+export const FILE_TYPES: Record<string, string> = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+export const FILE_MAX = 5 * 1024 * 1024;
+export function fileError(f: { type: string; size: number }): string | null {
+  if (!FILE_TYPES[f.type]) return "PDF나 사진(PNG·JPG·WebP) 파일을 골라 주세요";
+  if (f.size > FILE_MAX) return "5MB보다 작은 파일을 골라 주세요";
+  return null;
+}

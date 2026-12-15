@@ -4,6 +4,7 @@ const P = {
   sales: <><path d="M4 4v14a2 2 0 0 0 2 2h14" /><path d="m8 14 3.5-4 3 2.5L20 6.5" /></>,
   inquiries: <><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5Z" /><path d="M8 9h8M8 12.5h5" /></>,
   settings: <><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8" /><circle cx="15" cy="7.5" r="2.5" /><circle cx="9" cy="16.5" r="2.5" /></>,
+  back: <path d="m15 5-7 7 7 7" />,
   next: <path d="m9 5 7 7-7 7" />,
   ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   bad: <path d="m7 7 10 10M17 7 7 17" />,

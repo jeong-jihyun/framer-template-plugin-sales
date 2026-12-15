@@ -1,12 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
-import { addItem, deleteItem, type Result } from "@/app/actions";
+import { addItem } from "@/app/actions";
+import { guard } from "@/components/forms";
 import { itemNameError } from "@/lib/validate";
-
-const OFFLINE = "인터넷 연결이 끊겼어요. 적은 내용은 그대로 있으니 연결되면 다시 눌러 주세요";
-async function guard(run: () => Promise<Result>): Promise<Result> {
-  try { return await run(); } catch { return { ok: false, message: OFFLINE }; }
-}
 
 export function AddItem({ first }: { first: boolean }) {
   const [open, setOpen] = useState(false);
@@ -46,20 +42,5 @@ export function AddItem({ first }: { first: boolean }) {
         </form>
       )}
     </>
-  );
-}
-
-export function DeleteItem({ id, name }: { id: string; name: string }) {
-  const [ask, setAsk] = useState(false);
-  const [err, setErr] = useState("");
-  const [busy, start] = useTransition();
-  if (!ask) return <button className="link" aria-label={`${name} 지우기`} onClick={() => setAsk(true)}>지우기</button>;
-  return (
-    <div className="confirm" role="group" aria-label={`${name} 지우기 확인`}>
-      <p>자산·버전·판매 기록까지 함께 지워지고 되돌릴 수 없어요.</p>
-      <p className="err" role="alert">{err}</p>
-      <button className="link danger" disabled={busy} onClick={() => start(async () => { const r = await guard(() => deleteItem(id)); if (!r.ok) setErr(r.message); })}>{busy ? "지우는 중…" : "완전히 지우기"}</button>
-      <button className="link" autoFocus onClick={() => setAsk(false)}>그만두기</button>
-    </div>
   );
 }

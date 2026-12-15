@@ -2,7 +2,7 @@
 
 export type AssetKind = "글꼴" | "이미지" | "아이콘";
 export type Asset = {
-  name: string; kind: AssetKind; license: string; evidence: string;
+  id: string; name: string; kind: AssetKind; qty: number; license: string; evidence: string; fileName?: string;
   commercial: boolean; redistribute: boolean; expiresAt?: string;
 };
 export type ScreenKey = "desktop" | "tablet" | "mobile";
@@ -12,6 +12,7 @@ export type DemoState = "passed" | "failed" | "unchecked";
 export type Version = { number: string; date: string; changes: string; noticed: boolean };
 export type Item = {
   id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean;
+  priceText: string; pages?: number; compat: string; licenseText: string;
   assets: Asset[]; screens: Record<ScreenKey, ScreenState>; contrast: ContrastSample[];
   brokenLinks: number | null; demo: DemoState; versions: Version[];
 };
@@ -20,10 +21,20 @@ export type Inquiry = {
   id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean;
 };
 
-/** 상업용·재배포가 모두 허용되고 근거가 적힌 자산만 통과한다. 통과 못 한 자산을 돌려준다. */
-export function blockUnlicensedAssets(assets: Asset[]): Asset[] {
-  return assets.filter((a) => !(a.commercial && a.redistribute && a.evidence.trim()));
+/** 자산 하나의 권리에서 모자란 것. 비어 있으면 통과. 근거는 글이나 사본 파일 중 하나면 된다. */
+export function recordAssetLicense(a: Asset, today: string): string[] {
+  const missing: string[] = [];
+  if (!a.commercial) missing.push("상업용 허용 확인");
+  if (!a.redistribute) missing.push("재배포 허용 확인");
+  if (!a.evidence.trim() && !a.fileName) missing.push("출처나 사본");
+  if (a.expiresAt && a.expiresAt < today) missing.push("기한이 지난 라이선스 갱신");
+  return missing;
 }
+/** 권리가 모자란 자산을 돌려준다. 하나라도 있으면 출시를 막는다. */
+export function blockUnlicensedAssets(assets: Asset[], today: string): Asset[] {
+  return assets.filter((a) => recordAssetLicense(a, today).length > 0);
+}
+const countAssets = (assets: Asset[]) => assets.reduce((n, a) => n + a.qty, 0);
 
 export function checkBreakpoints(screens: Record<ScreenKey, ScreenState>) {
   const keys: ScreenKey[] = ["desktop", "tablet", "mobile"];
@@ -62,13 +73,13 @@ export type Reason = { area: "권리" | "점검" | "데모"; level: "bad" | "tod
 const SCREEN_NAME: Record<ScreenKey, string> = { desktop: "데스크톱", tablet: "태블릿", mobile: "모바일" };
 
 /** 출시 준비 판정. 이유가 하나라도 남으면 준비 완료가 아니다. */
-export function judgeReleaseReady(item: Item) {
+export function judgeReleaseReady(item: Item, today: string) {
   const reasons: Reason[] = [];
-  const unlicensed = blockUnlicensedAssets(item.assets);
+  const unlicensed = blockUnlicensedAssets(item.assets, today);
   if (item.assets.length === 0) reasons.push({ area: "권리", level: "todo", text: "기록한 자산이 아직 없어요" });
   for (const kind of ["글꼴", "이미지", "아이콘"] as const) {
-    const n = unlicensed.filter((a) => a.kind === kind).length;
-    if (n) reasons.push({ area: "권리", level: "bad", text: `${kind} ${n}개의 상업용·재배포 근거가 없어요` });
+    const n = countAssets(unlicensed.filter((a) => a.kind === kind));
+    if (n) reasons.push({ area: "권리", level: "bad", text: `${kind} ${n}개의 권리 확인이 끝나지 않았어요` });
   }
   const { broken, unchecked } = checkBreakpoints(item.screens);
   const names = (ks: ScreenKey[]) => ks.map((k) => SCREEN_NAME[k]).join("·");
@@ -89,7 +100,7 @@ export function judgeReleaseReady(item: Item) {
     check: light(reasons.filter((r) => r.area !== "권리")),
     version: (item.versions.length ? "ok" : "todo") as Light,
   };
-  return { ready: reasons.length === 0, reasons, lights, unlicensed: unlicensed.length };
+  return { ready: reasons.length === 0, reasons, lights, unlicensed: countAssets(unlicensed), assetCount: countAssets(item.assets) };
 }
 
 /** 같은 주문 번호는 한 번만 세고, 환불로 표시된 주문은 뺀다. month는 YYYY-MM. */

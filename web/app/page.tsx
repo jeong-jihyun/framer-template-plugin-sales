@@ -6,7 +6,7 @@ import { loadWorkspace } from "@/lib/data";
 
 export default async function Home() {
   const { sample, today, goal, items, sales, inquiries } = await loadWorkspace();
-  const judged = items.map((item) => ({ item, ...judgeReleaseReady(item) }));
+  const judged = items.map((item) => ({ item, ...judgeReleaseReady(item, today) }));
   const ready = judged.filter((j) => j.ready).length;
   const unlicensed = judged.reduce((n, j) => n + j.unlicensed, 0);
   const pending = remindPendingInquiries(inquiries, today);
@@ -19,7 +19,7 @@ export default async function Home() {
 
   const todos = [
     ...blocked.map((j) => ({
-      key: j.item.id, href: "/items", tag: j.reasons[0].area, level: j.reasons[0].level,
+      key: j.item.id, href: `/items/${j.item.id}${j.reasons[0].area === "권리" ? "/assets" : ""}`, tag: j.reasons[0].area, level: j.reasons[0].level,
       title: j.item.name, text: j.reasons[0].text + (j.reasons.length > 1 ? ` 외 ${j.reasons.length - 1}건` : ""),
     })),
     ...pending.map((q) => ({ key: q.id, href: "/inquiries", tag: "문의", level: "info", title: q.summary, text: `${nameOf(q.itemId)} · ${q.days}일째 대기` })),
@@ -77,7 +77,7 @@ export default async function Home() {
               <tbody>
                 {judged.map((j) => (
                   <tr key={j.item.id}>
-                    <th scope="row">{j.item.name}</th>
+                    <th scope="row"><Link href={`/items/${j.item.id}`}>{j.item.name}</Link></th>
                     <td><LightCell v={j.lights.rights} /></td><td><LightCell v={j.lights.check} /></td><td><LightCell v={j.lights.version} /></td>
                   </tr>
                 ))}

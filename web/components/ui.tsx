@@ -9,9 +9,10 @@ export function LightCell({ v }: { v: Light }) {
 }
 
 /** 모든 화면이 함께 쓰는 노란 머리 영역 */
-export function PageHead({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
+export function PageHead({ title, note, back, children }: { title: string; note?: string; back?: { href: string; label: string }; children?: React.ReactNode }) {
   return (
     <header className="head">
+      {back && <Link className="back" href={back.href}><Icon name="back" size={18} /><span>{back.label}</span></Link>}
       <div className="head-row"><h1>{title}</h1>{note && <p>{note}</p>}</div>
       {children}
     </header>

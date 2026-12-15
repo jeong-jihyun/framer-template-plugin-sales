@@ -3,23 +3,23 @@ import type { Asset, Inquiry, Item, Sale } from "./core";
 
 export const SAMPLE_TODAY = "2026-12-15";
 
-const font: Asset = { name: "본문 글꼴", kind: "글꼴", license: "OFL", evidence: "재배포 허용 · 사본 보관", commercial: true, redistribute: true };
-const photo = (n: number): Asset => ({ name: `책상 사진 ${n}`, kind: "이미지", license: "직접 촬영", evidence: "제작자 소유", commercial: true, redistribute: true });
+const font: Asset = { id: "a1", qty: 1, name: "본문 글꼴", kind: "글꼴", license: "OFL", evidence: "재배포 허용 · 사본 보관", commercial: true, redistribute: true };
+const photo = (qty: number): Asset => ({ id: "a2", qty, name: "책상 사진", kind: "이미지", license: "직접 촬영", evidence: "제작자 소유", commercial: true, redistribute: true });
 const good = { name: "본문", fg: "#1B2620", bg: "#FFFFFF" };
 
 const ready = (id: string, name: string, kind: Item["kind"], paid: boolean, version: string): Item => ({
-  id, name, kind, paid, assets: [font, photo(1), photo(2)],
+  id, name, kind, paid, priceText: "", pages: kind === "템플릿" ? 4 : undefined, compat: "", licenseText: "구매자 1인 · 사이트 무제한 · 템플릿 재판매 금지",
+  assets: [font, photo(2)],
   screens: { desktop: "ok", tablet: "ok", mobile: "ok" }, contrast: [good], brokenLinks: 0, demo: "passed",
   versions: [{ number: version, date: "2026-11-20", changes: "첫 공개", noticed: true }],
 });
 
 export const items: Item[] = [
   {
-    ...ready("afternoon-portfolio", "오후의 포트폴리오", "템플릿", true, "1.4"),
+    ...ready("afternoon-portfolio", "오후의 포트폴리오", "템플릿", true, "1.4"), pages: 6,
     assets: [
-      font, { ...font, name: "제목 글꼴" }, { ...font, name: "숫자 글꼴" },
-      ...Array.from({ length: 13 }, (_, i) => photo(i + 1)),
-      { name: "카페 사진", kind: "이미지", license: "", evidence: "", commercial: false, redistribute: false },
+      font, { ...font, id: "a3", name: "제목 글꼴" }, { ...font, id: "a4", name: "숫자 글꼴" }, photo(13),
+      { id: "a5", qty: 1, name: "카페 사진", kind: "이미지", license: "", evidence: "", commercial: false, redistribute: false },
     ],
     versions: [
       { number: "1.4", date: "2026-11-28", changes: "모바일 메뉴 고침", noticed: false },

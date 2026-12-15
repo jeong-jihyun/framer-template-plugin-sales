@@ -1,14 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, remindPendingInquiries } from "./core";
-import { goalError, itemNameError, safeNext } from "./validate";
+import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, recordAssetLicense, remindPendingInquiries } from "./core";
+import { assetErrors, goalError, itemNameError, safeNext } from "./validate";
 import { inquiries, items, sales, SAMPLE_TODAY } from "./sample";
 
 const folio = items[0], shop = items[1];
 
 describe("권리", () => {
-  it("근거 없는 자산 1개를 찾는다", () => expect(blockUnlicensedAssets(folio.assets).map((a) => a.name)).toEqual(["카페 사진"]));
-  it("공백만 적은 근거는 근거가 아니다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], evidence: "  " }])).toHaveLength(1));
-  it("재배포가 안 되면 막는다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], redistribute: false }])).toHaveLength(1));
+  it("근거 없는 자산 1개를 찾는다", () => expect(blockUnlicensedAssets(folio.assets, SAMPLE_TODAY).map((a) => a.name)).toEqual(["카페 사진"]));
+  it("공백만 적은 근거는 근거가 아니다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], evidence: "  " }], SAMPLE_TODAY)).toHaveLength(1));
+  it("재배포가 안 되면 막는다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], redistribute: false }], SAMPLE_TODAY)).toHaveLength(1));
+});
+describe("권리 자세히", () => {
+  const a = shop.assets[0];
+  it("글이 없어도 사본이 있으면 근거로 본다", () => expect(recordAssetLicense({ ...a, evidence: "", fileName: "ofl.pdf" }, SAMPLE_TODAY)).toEqual([]));
+  it("기한은 당일까지 유효하고 다음 날 막힌다", () => {
+    expect(recordAssetLicense({ ...a, expiresAt: "2026-12-15" }, SAMPLE_TODAY)).toEqual([]);
+    expect(recordAssetLicense({ ...a, expiresAt: "2026-12-14" }, SAMPLE_TODAY)).toEqual(["기한이 지난 라이선스 갱신"]);
+  });
+  it("장수까지 세면 자산 17개, 미확인 1개", () => {
+    const j = judgeReleaseReady(folio, SAMPLE_TODAY);
+    expect([j.assetCount, j.unlicensed]).toEqual([17, 1]);
+  });
+  it("자산 입력 규칙", () => {
+    const ok = { name: "본문 글꼴", qty: "1", license: "OFL", evidence: "https://example.com", expiresAt: "" };
+    expect(assetErrors(ok)).toEqual({});
+    expect(Object.keys(assetErrors({ ...ok, name: " ", qty: "0", expiresAt: "2026-02-30" }))).toEqual(["name", "qty", "expiresAt"]);
+  });
 });
 describe("대비", () => {
   it("흑백은 21", () => expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21));
@@ -20,20 +37,20 @@ describe("대비", () => {
   it("큰 글자는 3.0 기준", () => expect(measureTextContrast([{ name: "x", fg: "#777777", bg: "#FFFFFF", large: true }])[0].pass).toBe(true));
 });
 describe("출시 판정", () => {
-  it("예시 8개 중 5개가 준비 완료", () => expect(items.filter((i) => judgeReleaseReady(i).ready)).toHaveLength(5));
+  it("예시 8개 중 5개가 준비 완료", () => expect(items.filter((i) => judgeReleaseReady(i, SAMPLE_TODAY).ready)).toHaveLength(5));
   it("권리 근거가 없으면 준비 완료가 아니다", () => {
-    const j = judgeReleaseReady(folio);
+    const j = judgeReleaseReady(folio, SAMPLE_TODAY);
     expect(j.ready).toBe(false);
     expect(j.lights).toEqual({ rights: "bad", check: "ok", version: "ok" });
   });
   it("확인하지 않은 화면·데모·자산 없음·대비 안 잼은 모두 막는다", () => {
-    expect(judgeReleaseReady({ ...shop, screens: { ...shop.screens, mobile: "unchecked" } }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, demo: "unchecked" }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, demo: "failed" }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, assets: [] }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, contrast: [] }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, brokenLinks: 1 }).ready).toBe(false);
-    expect(judgeReleaseReady({ ...shop, brokenLinks: null }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, screens: { ...shop.screens, mobile: "unchecked" } }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, demo: "unchecked" }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, demo: "failed" }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, assets: [] }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, contrast: [] }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, brokenLinks: 1 }, SAMPLE_TODAY).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, brokenLinks: null }, SAMPLE_TODAY).ready).toBe(false);
   });
 });
 describe("판매", () => {
