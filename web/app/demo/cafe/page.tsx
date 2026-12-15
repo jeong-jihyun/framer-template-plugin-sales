@@ -1,14 +1,9 @@
 import "@fontsource/do-hyeon/400.css";
 import "./cafe.css";
+import CafeOrder from "../order/CafeOrder";
 import { DemoNote } from "../DemoNote";
 
 export const metadata = { title: "모퉁이 커피 (카페 템플릿 견본)", robots: { index: false } };
-
-const MENU = [
-  { group: "커피", items: [["모퉁이 라테", "고소한 원두에 우유를 넉넉히", "5.5"], ["아메리카노", "산미 적은 묵직한 맛", "4.5"], ["소금 크림 커피", "짭짤한 크림을 올린 찬 커피", "6.0"]] },
-  { group: "마실 것", items: [["자두 에이드", "여름에 담근 자두청", "6.0"], ["보리 우유", "볶은 보리와 우유, 카페인 없음", "5.0"], ["유자차", "겨울에만", "5.5"]] },
-  { group: "구운 것", items: [["버터 식빵 두 쪽", "주문하면 바로 구워요", "4.0"], ["호두 파이", "하루 여덟 조각", "5.8"], ["오늘의 쿠키", "아침마다 종류가 바뀌어요", "3.0"]] },
-];
 
 function Corner() {
   return (
@@ -35,22 +30,19 @@ function Corner() {
 export default function Cafe() {
   return (
     <div className="cf">
-      <header className="cf-top"><a href="#top" className="cf-name">모퉁이 커피</a><nav aria-label="메뉴"><a href="#menu">메뉴</a><a href="#visit">오시는 길</a><a href="#order" className="cf-btn">자리 예약</a></nav></header>
+      <header className="cf-top"><a href="#top" className="cf-name">모퉁이 커피</a><nav aria-label="메뉴"><a href="#menu">주문</a><a href="#visit">오시는 길</a><a href="#order" className="cf-btn">자리 예약</a></nav></header>
       <main id="top">
         <section className="cf-hero">
           <div>
             <h1>골목 끝,<br />불 켜진 집</h1>
             <p>아침 여덟 시부터 원두를 볶고 식빵을 굽습니다. 혼자 오셔도 오래 앉아 계셔도 좋아요.</p>
-            <p className="cf-acts"><a className="cf-btn" href="#menu">오늘의 메뉴</a><a href="#visit">지금 여는지 보기</a></p>
+            <p className="cf-acts"><a className="cf-btn" href="#menu">주문하기</a><a href="#visit">지금 여는지 보기</a></p>
           </div>
           <Corner />
         </section>
         <section id="menu" className="cf-menu">
-          <h2>메뉴판</h2>
-          <div className="cf-board">
-            {MENU.map((g) => <div key={g.group}><h3>{g.group}</h3><ul>{g.items.map(([n, d, p]) => <li key={n}><p><b>{n}</b><i /><b>{p}</b></p><span>{d}</span></li>)}</ul></div>)}
-          </div>
-          <p className="cf-small">단위는 천 원입니다. 우유는 귀리 우유로 바꿀 수 있어요.</p>
+          <h2>메뉴와 주문</h2>
+          <CafeOrder server="/api/pay" stickyTop={68} />
         </section>
         <section id="visit" className="cf-visit">
           <div><h2>여는 시간</h2><table><tbody>
