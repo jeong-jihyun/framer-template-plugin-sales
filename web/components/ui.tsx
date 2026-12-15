@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Light } from "@/lib/core";
 import { Icon } from "./icons";
 
@@ -14,6 +15,15 @@ export function PageHead({ title, note, children }: { title: string; note?: stri
       <div className="head-row"><h1>{title}</h1>{note && <p>{note}</p>}</div>
       {children}
     </header>
+  );
+}
+
+export function SampleNote({ next }: { next: string }) {
+  return (
+    <section className="card sample">
+      <p>지금은 예시 화면이에요. 로그인하면 내 상품을 기록하고 폰과 PC에서 함께 볼 수 있어요.</p>
+      <Link className="btn" href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link>
+    </section>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
+import { currentUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: { default: "판짜기공방", template: "%s · 판짜기공방" },
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FFE57A" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="ko"><body><Shell>{children}</Shell></body></html>;
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
+  return <html lang="ko"><body><Shell email={user?.email ?? null}>{children}</Shell></body></html>;
 }

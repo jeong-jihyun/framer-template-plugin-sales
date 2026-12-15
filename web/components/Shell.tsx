@@ -11,12 +11,12 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/settings", label: "설정", icon: "settings" },
 ];
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, email }: { children: React.ReactNode; email: string | null }) {
   const path = usePathname();
   return (
     <div className="shell">
       <a className="skip" href="#main">본문으로 건너뛰기</a>
-      <header className="brand"><Link href="/"><Logo /></Link></header>
+      <header className="brand"><Link href="/"><Logo /></Link>{path !== "/login" && (email ? <Link className="account" href="/settings" title={email}>{email.split("@")[0]}</Link> : <Link className="account" href={`/login?next=${encodeURIComponent(path)}`}>로그인</Link>)}</header>
       <nav className="nav" aria-label="주 메뉴">
         {TABS.map((t) => {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href);

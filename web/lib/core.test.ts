@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, remindPendingInquiries } from "./core";
+import { goalError, itemNameError, safeNext } from "./validate";
 import { inquiries, items, sales, SAMPLE_TODAY } from "./sample";
 
 const folio = items[0], shop = items[1];
@@ -32,6 +33,7 @@ describe("출시 판정", () => {
     expect(judgeReleaseReady({ ...shop, assets: [] }).ready).toBe(false);
     expect(judgeReleaseReady({ ...shop, contrast: [] }).ready).toBe(false);
     expect(judgeReleaseReady({ ...shop, brokenLinks: 1 }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, brokenLinks: null }).ready).toBe(false);
   });
 });
 describe("판매", () => {
@@ -45,4 +47,20 @@ describe("판매", () => {
 describe("문의", () => {
   it("대기 3건을 오래된 순으로", () => expect(remindPendingInquiries(inquiries, SAMPLE_TODAY).map((q) => q.days)).toEqual([5, 4, 4]));
   it("당일 문의는 아직 알리지 않는다", () => expect(remindPendingInquiries([{ ...inquiries[0], receivedAt: SAMPLE_TODAY }], SAMPLE_TODAY)[0].due).toBe(false));
+});
+
+describe("입력 규칙", () => {
+  it("상품 이름 1~40자", () => {
+    expect(itemNameError("  ")).toBeTruthy();
+    expect(itemNameError("가".repeat(40))).toBeNull();
+    expect(itemNameError("가".repeat(41))).toBeTruthy();
+  });
+  it("목표 건수", () => {
+    for (const bad of ["", "0", "-1", "1.5", "십", "100001"]) expect(goalError(bad)).toBeTruthy();
+    expect(goalError("30")).toBeNull();
+  });
+  it("로그인 뒤 다른 사이트로 보내지 않는다", () => {
+    for (const bad of ["https://x.com", "//x.com", "/\\x.com", "", null]) expect(safeNext(bad)).toBe("/");
+    expect(safeNext("/items")).toBe("/items");
+  });
 });

@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { LightCell, PageHead } from "@/components/ui";
+import { LightCell, PageHead, SampleNote } from "@/components/ui";
 import { aggregateSalesByItem, judgeReleaseReady, remindPendingInquiries } from "@/lib/core";
-import { inquiries, items, sales, SALES_GOAL, SAMPLE_TODAY } from "@/lib/sample";
+import { loadWorkspace } from "@/lib/data";
 
-export default function Home() {
+export default async function Home() {
+  const { sample, today, goal, items, sales, inquiries } = await loadWorkspace();
   const judged = items.map((item) => ({ item, ...judgeReleaseReady(item) }));
   const ready = judged.filter((j) => j.ready).length;
   const unlicensed = judged.reduce((n, j) => n + j.unlicensed, 0);
-  const pending = remindPendingInquiries(inquiries, SAMPLE_TODAY);
-  const month = SAMPLE_TODAY.slice(0, 7);
+  const pending = remindPendingInquiries(inquiries, today);
+  const month = today.slice(0, 7);
   const monthName = `${Number(month.slice(5))}월`;
   const sold = aggregateSalesByItem(sales, month);
   const blocked = judged.filter((j) => !j.ready);
@@ -26,7 +27,7 @@ export default function Home() {
 
   return (
     <>
-      <PageHead title="현황" note="예시 데이터">
+      <PageHead title="현황" note={sample ? "예시 데이터" : undefined}>
         <ul className="stats">
           <li><Link href="/items"><strong>{ready}<small>/{items.length}</small></strong><span>게시 준비</span></Link></li>
           <li><Link href="/items"><strong>{unlicensed}</strong><span>권리 미확인</span></Link></li>
@@ -35,9 +36,18 @@ export default function Home() {
         </ul>
       </PageHead>
 
+      {sample && <SampleNote next="/" />}
+      {!items.length ? (
+        <section className="card form narrow">
+          <h2>첫 템플릿을 등록해 주세요</h2>
+          <p>이름과 종류만 적으면 할 일과 상태를 여기서 볼 수 있어요.</p>
+          <Link className="btn" href="/items">상품 등록하러 가기</Link>
+        </section>
+      ) : (
       <div className="cols">
         <section className="card todo-card">
           <h2>지금 할 일 {todos.length}</h2>
+          {!todos.length && <p className="meta">밀린 일이 없어요. 준비된 상품을 마켓플레이스에 직접 게시해 주세요.</p>}
           <ul className="rows">
             {todos.map((t) => (
               <li key={t.key}>
@@ -54,8 +64,9 @@ export default function Home() {
         <div className="stack">
           <section className="card lime">
             <h2>{monthName} 판매</h2>
-            <p className="goal"><strong>{sold.total}건</strong><span>목표 {SALES_GOAL}건</span></p>
-            <div className="bar" role="img" aria-label={`목표 ${SALES_GOAL}건 중 ${sold.total}건`}><i style={{ width: `${Math.min(100, (sold.total / SALES_GOAL) * 100)}%` }} /></div>
+            <p className="goal"><strong>{sold.total}건</strong><span>목표 {goal}건</span></p>
+            <div className="bar" role="img" aria-label={`목표 ${goal}건 중 ${sold.total}건`}><i style={{ width: `${Math.min(100, (sold.total / goal) * 100)}%` }} /></div>
+            {!best.length && <p className="after">아직 판매 내역이 없어요. 내역 파일 올리기는 5단계에서 열려요.</p>}
             <ul className="sold">{best.map(([id, n]) => <li key={id}><span>{nameOf(id)}</span><b>{n}건</b></li>)}</ul>
           </section>
 
@@ -76,6 +87,7 @@ export default function Home() {
           </section>
         </div>
       </div>
+      )}
     </>
   );
 }

@@ -13,7 +13,7 @@ export type Version = { number: string; date: string; changes: string; noticed: 
 export type Item = {
   id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean;
   assets: Asset[]; screens: Record<ScreenKey, ScreenState>; contrast: ContrastSample[];
-  brokenLinks: number; demo: DemoState; versions: Version[];
+  brokenLinks: number | null; demo: DemoState; versions: Version[];
 };
 export type Sale = { orderNo: string; itemId: string; date: string; refunded: boolean };
 export type Inquiry = {
@@ -78,7 +78,8 @@ export function judgeReleaseReady(item: Item) {
   const low = measured.filter((c) => !c.pass);
   if (!measured.length) reasons.push({ area: "점검", level: "todo", text: "글자 대비를 아직 재지 않았어요" });
   if (low.length) reasons.push({ area: "점검", level: "bad", text: `${low[0].name} 대비가 ${low[0].ratio.toFixed(1)}이에요. ${low[0].need.toFixed(1)} 이상이어야 해요${low.length > 1 ? ` (외 ${low.length - 1}곳)` : ""}` });
-  if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크가 ${item.brokenLinks}개 있어요` });
+  if (item.brokenLinks === null) reasons.push({ area: "점검", level: "todo", text: "깨진 링크를 아직 찾아보지 않았어요" });
+  else if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크가 ${item.brokenLinks}개 있어요` });
   if (item.demo === "failed") reasons.push({ area: "데모", level: "bad", text: "데모에 실제 연락처처럼 보이는 값이 있어요" });
   if (item.demo === "unchecked") reasons.push({ area: "데모", level: "todo", text: "데모 내용을 아직 점검하지 않았어요" });
 
