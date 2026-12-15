@@ -16,7 +16,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <a className="skip" href="#main">본문으로 건너뛰기</a>
-      <header className="brand"><Link href="/"><Logo />판짜기공방</Link></header>
+      <header className="brand"><Link href="/"><Logo /></Link></header>
       <nav className="nav" aria-label="주 메뉴">
         {TABS.map((t) => {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
