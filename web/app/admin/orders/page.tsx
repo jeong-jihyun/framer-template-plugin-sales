@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <>
       <PageHead title="제작 의뢰" note={ws.sample ? undefined : `${live.length}건`} />
-      <nav className="filters" aria-label="의뢰와 문의"><Link className="on" href="/admin/orders" aria-current="page">제작 의뢰</Link><Link href="/admin/inquiries">문의 {ws.inquiries.length}</Link></nav>
+      <nav className="filters" aria-label="의뢰와 문의"><Link className="on" href="/admin/orders" aria-current="page">제작 의뢰</Link><Link href="/admin/inquiries">문의 {ws.inquiries.length}</Link><Link href="/admin/playbook">업종별 기준</Link></nav>
       {ws.sample && <SampleNote next="/admin/orders" />}
       {live.length > 0 && <Progress label="전달까지 끝난 의뢰" done={live.filter((o) => o.status === "완료").length} total={live.length} />}
       {!rows.length ? (
