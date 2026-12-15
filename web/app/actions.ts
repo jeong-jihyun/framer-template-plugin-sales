@@ -158,7 +158,8 @@ export async function runScan(id: string, rawUrl: string): Promise<Result> {
   const r = await scanDemo(url, fetch);
   if (!r.ok) return r;
   // 다른 데모로 바꾸면 눈으로 확인한 것도 처음부터 다시 한다.
-  const reset = old.demo_url !== url ? { screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" }, demo_confirm: {} }
+  // 처음 검사할 때는 미리 체크해 둔 것을 그대로 둔다.
+  const reset = old.demo_url && old.demo_url !== url ? { screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" }, demo_confirm: {} }
     : JSON.stringify(old.scan?.plain) !== JSON.stringify(r.scan.plain) ? { demo_confirm: { ...old.demo_confirm, plain: false } } : {};
   return updateItem(id, { demo_url: url, scan: r.scan, ...reset });
 }

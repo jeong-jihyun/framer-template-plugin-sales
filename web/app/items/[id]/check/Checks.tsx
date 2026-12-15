@@ -49,22 +49,22 @@ const ASK: [keyof DemoConfirm, string][] = [["name", "사람 이름은 모두 �
 export function DemoCheck({ id, scan, confirm, light }: { id: string; scan: Scan | null; confirm: DemoConfirm; light: Light }) {
   const [c, setC] = useState(confirm);
   const [err, setErr] = useState("");
-  const [busy, start] = useTransition();
+  const [, start] = useTransition();
   const set = (k: keyof DemoConfirm, on: boolean) => {
-    const before = c, next = { ...c, plain: confirm.plain, [k]: on };
+    const next = { ...c, plain: confirm.plain, [k]: on };
     setC(next); setErr("");
-    start(async () => { const r = await guard(() => saveConfirm(id, next)); if (!r.ok) { setC(before); setErr(r.message); } });
+    start(async () => { const r = await guard(() => saveConfirm(id, next)); if (!r.ok) { setC((now) => ({ ...now, [k]: !on })); setErr(r.message); } });
   };
   return (
     <section className="card form">
       <Head light={light}>데모 내용</Head>
-      {!scan ? <p className="meta">먼저 데모 자동 검사를 해 주세요.</p> : scan.personal.length > 0 ? (
+      {!scan ? <p className="hintbox">아래 세 가지는 지금 체크해도 저장돼요. 다만 위의 데모 자동 검사까지 마쳐야 이 점검이 통과돼요.</p> : scan.personal.length > 0 ? (
         <div>
           <p className="hintbox">템플릿에는 개인정보를 넣을 수 없어요. Framer에서 아래 내용을 지우고 다시 게시한 뒤, 다시 검사해 주세요.</p>
           <ul className="found gap">{scan.personal.map((p) => <li key={p.page + p.kind + p.masked}><LightCell v="bad" /><span>{at(p.page)}에 {p.kind}: {p.masked}</span></li>)}</ul>
         </div>
       ) : <ul className="found"><li><LightCell v={scan.unknown.length ? "todo" : "ok"} /><span>읽은 페이지에서 전화번호·이메일·주민등록번호를 찾지 못했어요</span></li></ul>}
-      <fieldset disabled={busy || !scan}><legend>자동으로 알 수 없어 직접 확인하는 것</legend>
+      <fieldset><legend>자동으로 알 수 없어 직접 확인하는 것</legend>
         {ASK.map(([k, text]) => <label key={k} className="tick wide"><input type="checkbox" checked={!!c[k]} onChange={(e) => set(k, e.target.checked)} />{text}</label>)}
       </fieldset>
       <p className="err" role="alert">{err}</p>

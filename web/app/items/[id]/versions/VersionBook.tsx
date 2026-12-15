@@ -38,7 +38,7 @@ export function VersionBook({ itemId, itemName, versions, today, editable }: { i
           </div>
           <Field id="changes" label="바뀐 내용" err={errs.changes}><textarea rows={2} placeholder="예: 모바일 메뉴 고침" {...bind("changes")} /></Field>
           <Field id="notice" label="구매자 공지 문구" hint="Framer에 올릴 공지 글이에요. 비워 둬도 돼요." err={errs.notice}><textarea rows={3} {...bind("notice")} /></Field>
-          <button type="button" className="btn quiet" disabled={!t.changes.trim()} onClick={() => setT({ ...t, notice: `'${itemName}' ${t.number.trim()} 버전을 올렸어요.\n바뀐 내용: ${t.changes.trim()}\n불편한 점은 문의로 알려 주세요.` })}>바뀐 내용으로 문구 만들기</button>
+          <button type="button" className="btn quiet" disabled={!t.changes.trim()} onClick={() => setT({ ...t, notice: `'${itemName}' ${t.number.trim()} 버전을 올렸어요.\n바뀐 내용: ${t.changes.trim()}\n불편한 점은 문의로 알려 주세요.` })}>{t.changes.trim() ? "바뀐 내용으로 문구 만들기" : "바뀐 내용을 적으면 문구를 만들어 드려요"}</button>
           <label className="tick"><input type="checkbox" checked={noticed} onChange={(e) => setN(e.target.checked)} />이미 공지했어요</label>
           <p className="err" role="alert">{msg.err}</p>
           <button className="btn" disabled={busy}>{busy ? "저장 중…" : "저장"}</button>

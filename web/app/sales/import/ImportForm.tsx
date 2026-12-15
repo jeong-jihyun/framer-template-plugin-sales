@@ -101,6 +101,7 @@ export function ImportForm({ items }: { items: { id: string; name: string }[] })
       </section>}
       {sheet && <>
         <p className="err" role="alert">{err}</p>
+        {!built ? <p className="hintbox">상품 이름 칸과 날짜 칸을 골라 주면 합칠 수 있어요.</p> : !built.rows.length && <p className="hintbox">3번에서 상품을 하나 이상 이어 주면 합칠 수 있어요.</p>}
         <button className="btn" disabled={busy || !built?.rows.length || names.length > 100}>{busy ? "합치는 중…" : "합치기"}</button>
       </>}
     </form>
