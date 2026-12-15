@@ -303,7 +303,7 @@ export async function wipeMine(): Promise<Result> {
       if (r.error || !r.data.length) { console.error("wipeMine files", r.error?.message ?? "nothing removed"); return no; }
     }
   }
-  for (const t of ["bench_inquiries", "bench_referrals", "bench_sales_imports", "bench_items", "bench_profiles"] as const) {
+  for (const t of ["bench_inquiries", "bench_orders", "bench_referrals", "bench_sales_imports", "bench_items", "bench_profiles"] as const) {
     const { error } = await sb.from(t).delete().eq("user_id", user.id);
     if (error) { console.error("wipeMine", t, error.message); return no; }
   }

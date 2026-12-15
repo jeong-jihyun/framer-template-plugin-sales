@@ -1,0 +1,8 @@
+-- 판짜기공방 8단계. 제작 의뢰. 적용됨(2026-12-16, migration bench_stage8_orders). 전문은 Supabase > Database > Migrations.
+--   bench_orders : 의뢰 한 건. 상태 의뢰→견적→입금대기→제작→시험→인수→완료(또는 취소). 판매자는 본인 줄만, 손님은 아래 함수로만 다룬다.
+--                  token = 손님 전용 주소(/order/<token>), ai_state = AI 제작 대기('요청'이면 만들 차례), brief = AI 제작 요청서
+--   bench_order_new(이름, 메일, 요구사항)   : 손님 의뢰. 같은 메일 하루 3건, 전체 하루 30건
+--   bench_order_get(token)                  : 손님이 볼 수 있는 칸만. 원본 주소는 완료 뒤에만 준다
+--   bench_order_agree(token, 견적번호)      : 견적 동의. 보는 사이 견적이 바뀌었으면 거절한다. 보관 기한 5년
+--   bench_order_test(token, 회차, 표시들)   : 모두 통과면 인수, 하나라도 고칠 것이 있으면 제작으로 되돌리고 AI에게 다시 요청
+--   bench_purge()                           : 기한 지난 문의와 의뢰를 지운다

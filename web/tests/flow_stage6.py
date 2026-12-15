@@ -10,7 +10,7 @@ with sync_playwright() as p:
     g.on("console",lambda m:errs.append(m.text) if m.type=="error" else None)
     g.goto(U+"/"); ok("첫 화면이 상점", g.locator(".goods").count()==5 and g.locator("h1").inner_text().startswith("글과 사진만")); ok("판매 중 칸은 비면 안 보임", g.get_by_text("지금 판매 중").count()==0)
     g.locator(".goods").first.click(); g.wait_for_url("**/t/cafe"); f=g.frame_locator("iframe"); f.get_by_text("메뉴판").first.wait_for(); ok("실제 화면 미리보기",True); g.get_by_role("button",name="폰 화면").click(); g.wait_for_timeout(400); ok("폰 폭 390", g.locator("iframe").evaluate("e=>e.style.width")=="390px"); g.screenshot(path=D+"u1.png",full_page=True)
-    g.get_by_text("이 상품이 필요해요").click(); g.wait_for_url("**/ask?**"); ok("상품·종류 미리 골라짐", g.input_value("#t")=="cafe" and g.input_value("#topic")=="제작 요청")
+    g.get_by_text("이런 것으로 만들어 주세요").click(); g.wait_for_url("**/order?**"); ok("견본에서 의뢰로", g.input_value("#like")=="모퉁이 커피"); g.goto(U+"/ask?t=cafe&topic=제작 요청"); ok("상품·종류 미리 골라짐", g.input_value("#t")=="cafe" and g.input_value("#topic")=="제작 요청")
     g.get_by_role("button",name="문의 보내기").click(); ok("빈 칸 안내 3개", g.locator("form .err:not(:empty)").count()==3)
     g.fill("#email","buyer@example.com"); g.fill("#body","우리 가게에 맞게\n바꿔 주세요"); g.check("#agree"); g.screenshot(path=D+"u2.png",full_page=True)
     ok("보관 기간 안내","180일 뒤" in g.locator("form").inner_text())

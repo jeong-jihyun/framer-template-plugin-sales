@@ -3,6 +3,8 @@ import { Icon } from "@/components/icons";
 import { LightCell, PageHead, SampleNote } from "@/components/ui";
 import { judgeReleaseReady, remindPendingInquiries, shelfState, soonExpiring } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
+import { sellerTurn } from "@/lib/order";
+import { loadOrders } from "@/lib/orders";
 
 export default async function Home() {
   const { sample, today, goal, items, sold, inquiries } = await loadWorkspace();
@@ -17,7 +19,9 @@ export default async function Home() {
   const best = Object.entries(sold.byItem).sort((a, b) => b[1] - a[1]);
 
   const hidden = items.filter((i) => shelfState(i, today) === "hidden");
+  const orders = (await loadOrders()).map((o) => ({ o, turn: sellerTurn(o) })).filter((x) => x.turn);
   const todos = [
+    ...orders.map(({ o, turn }) => ({ key: `o${o.id}`, href: `/admin/orders/${o.id}`, tag: "의뢰", level: "bad", title: o.title, text: turn! })),
     ...hidden.map((i) => ({ key: `h${i.id}`, href: `/admin/items/${i.id}`, tag: "상점", level: "bad", title: i.name, text: "권리나 개인정보 문제로 상점에서 내려가 있어요" })),
     ...blocked.map((j) => ({
       key: j.item.id, href: `/admin/items/${j.item.id}${j.reasons[0].area === "권리" ? "/assets" : "/check"}`, tag: j.reasons[0].area, level: j.reasons[0].level,
@@ -39,7 +43,7 @@ export default async function Home() {
       </PageHead>
 
       {sample && <SampleNote next="/admin" />}
-      {!items.length ? (
+      {!items.length && !orders.length ? (
         <section className="card form">
           <h2>첫 템플릿을 등록해 주세요</h2>
           <p>이름과 종류만 적으면 할 일과 상태를 여기서 볼 수 있어요.</p>

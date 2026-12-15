@@ -65,7 +65,7 @@ export function Wipe() {
   return (
     <section className="card form">
       <h2>내 데이터 모두 지우기</h2>
-      <p>상품, 권리 기록과 사본 파일, 판매 내역, 추천 링크, 문의를 모두 지워요. 상점에 건 상품도 내려가요. 로그인 계정은 노쇼제로 같은 다른 앱과 함께 쓰기 때문에 남겨 둬요.</p>
+      <p>상품, 권리 기록과 사본 파일, 판매 내역, 추천 링크, 문의와 제작 의뢰를 모두 지워요. 상점에 건 상품도 내려가요. 거래 기록은 법에 따라 보관해야 할 수 있으니 진행했던 의뢰가 있으면 먼저 따로 저장해 주세요. 로그인 계정은 노쇼제로 같은 다른 앱과 함께 쓰기 때문에 남겨 둬요.</p>
       {!open ? <button className="btn quiet" onClick={() => setOpen(true)}>지우기</button> : <>
         <label className="tick"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />되돌릴 수 없다는 것을 알고 있어요</label>
         <p className="err" role="alert">{err}</p>

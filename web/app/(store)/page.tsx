@@ -21,7 +21,7 @@ export default async function Store() {
       {!!items?.length && <section className="shelf"><h2>지금 판매 중</h2><ul>{items.map((i) => <Card key={i.id} href={`/t/${i.id}`} name={i.name} summary={i.summary} price={priceOf(i)} tag={i.kind} cover={coverUrl(i.cover_path)} />)}</ul></section>}
       <section className="shelf"><h2>홈페이지 템플릿</h2><p className="meta">지금은 견본이에요. 눌러 볼 수 있고, 판매는 Framer 등록을 마친 뒤 시작해요.</p><ul>{samples("템플릿")}</ul></section>
       <section className="shelf"><h2>기능을 더하는 플러그인</h2><p className="meta">이미 있는 홈페이지에 끌어다 놓아요.</p><ul>{samples("플러그인")}</ul></section>
-      <section className="card lime ask-band"><div><h2>찾는 업종이 없나요?</h2><p>{NEXT_UP.join(", ")}도 준비하고 있어요. 요청이 많은 것부터 만들어요.</p></div><Link className="btn white" href="/ask?topic=%EC%A0%9C%EC%9E%91%20%EC%9A%94%EC%B2%AD">만들어 달라고 하기</Link></section>
+      <section className="card lime ask-band"><div><h2>찾는 업종이 없나요?</h2><p>{NEXT_UP.join(", ")}도 준비하고 있어요. 원하는 대로 새로 만들어 드리기도 해요.</p></div><Link className="btn white" href="/order">만들어 달라고 하기</Link></section>
       <section id="how" className="how"><h2>사는 법</h2><ol>
         <li><b>눌러 보고 고르기</b><p>PC와 폰 화면을 모두 확인하세요.</p></li>
         <li><b>구매 화면에서 결제하기</b><p>결제는 Framer 마켓플레이스나 결제 서비스에서 해요. 이 사이트는 카드 정보를 받지 않아요.</p></li>

@@ -237,3 +237,15 @@ dt { color: var(--muted); } dd { margin: 0; }
 .shelf-state { display: flex; align-items: center; gap: 10px; } .inq p.quote { margin-top: 10px; } .inq .asset-head { justify-content: space-between; flex-wrap: wrap; }
 .links { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; } .links a { font-size: .9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; } .brand .links .account { max-width: 34vw; }
 @media (min-width: 840px) { .links { flex-direction: column; align-items: flex-start; gap: 0; } .brand .links .account { max-width: 168px; } }
+
+/* 제작 의뢰 */
+.steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: .875rem; line-height: 1.3; color: var(--muted); }
+.steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; } .steps li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: var(--gray); font-weight: 700; }
+.steps li + li::before { content: ""; position: absolute; top: 16px; right: 50%; width: 100%; height: 3px; background: var(--gray); } .steps .past + li::before { background: var(--lime); }
+.steps .past > span { background: var(--lime); color: var(--lime-ink); } .steps .now { color: var(--ink); font-weight: 700; } .steps .now > span { background: var(--yellow); }
+@media (max-width: 560px) { .steps { font-size: .8125rem; } .steps li > span { width: 30px; height: 30px; } .steps li + li::before { top: 14px; } .steps li:not(.now) { font-size: 0; gap: 0; } .steps li:not(.now) > span { font-size: .8125rem; } .steps .now { white-space: nowrap; } }
+.card .steps { margin: 4px 0; }
+.tests { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; } .tests li { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); } .tests p { font-weight: 600; } .tests .btn { min-height: 48px; }
+.tick.wide { flex-basis: 100%; } .chip.done { background: var(--lime); } .linkish { display: inline-flex; align-items: center; }
+.filters a { display: grid; flex: 1 1 auto; place-items: center; min-height: 48px; padding: 0 12px; border: 1px solid #A9AE9D; border-radius: 999px; } .filters a.on { background: var(--yellow); border-color: var(--yellow); font-weight: 700; }
+.brief summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; } .quote { max-height: 60vh; overflow: auto; }

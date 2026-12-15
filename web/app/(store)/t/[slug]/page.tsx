@@ -31,7 +31,7 @@ export default async function Page({ params }: P) {
       <div className="product">
         <Preview src={`/demo/${sample.slug}`} name={sample.name} />
         <div className="stack">
-          <section className="card lime buy"><p className="price"><span>예정가</span><b>{sample.price}</b></p><p>아직 살 수 없는 견본이에요. 필요하시면 알려 주세요. 원하는 분이 많은 것부터 판매를 시작해요.</p><Link className="btn" href={`/ask?t=${sample.slug}&topic=%EC%A0%9C%EC%9E%91%20%EC%9A%94%EC%B2%AD`}>이 상품이 필요해요</Link></section>
+          <section className="card lime buy"><p className="price"><span>예정가</span><b>{sample.price}</b></p><p>아직 살 수 없는 견본이에요. 비슷하게 만들어 달라고 의뢰하실 수 있어요.</p><Link className="btn" href={`/order?like=${sample.slug}`}>이런 것으로 만들어 주세요</Link></section>
           <section className="card"><h2>이런 상품이에요</h2><p className="gap">{sample.detail}</p><Has list={sample.has} />{sample.note && <p className="hintbox gap">{sample.note}</p>}</section>
         </div>
       </div>
