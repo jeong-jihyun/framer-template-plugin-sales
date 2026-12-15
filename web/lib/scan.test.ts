@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { scanDemoForPersonalData as find } from "./personal";
 import { cleanDemoUrl, isFramerUrl, scanDemo, type Fetcher, type Scan } from "./scan";
 
-import { judgeDemo } from "./core";
+import { checkSteps, judgeDemo, judgeReleaseReady } from "./core";
+import { items } from "./sample";
 import { cleanHex, contrastErrors } from "./validate";
 
 describe("개인정보 찾기", () => {
@@ -95,4 +96,11 @@ describe("데모 판정", () => {
 describe("색 입력", () => {
   it("세 글자와 # 없는 값도 받는다", () => { expect(cleanHex("fff")).toBe("#FFFFFF"); expect(cleanHex(" #4a2a3f ")).toBe("#4A2A3F"); });
   it("이상한 색은 막는다", () => expect(Object.keys(contrastErrors({ name: "버튼", fg: "red", bg: "#12345" }))).toEqual(["fg", "bg"]));
+});
+
+describe("데모 없는 플러그인", () => {
+  const p = { ...items[6], demo: "unchecked" as const, brokenLinks: null, screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" } as const };
+  it("데모 점검을 건너뛴다", () => { expect(judgeReleaseReady(p, "2026-12-15").ready).toBe(true); expect(checkSteps(p).demo).toBeNull(); });
+  it("주소를 적었으면 개인정보까지 검사한다", () => expect(judgeReleaseReady({ ...p, demoUrl: "https://a.framer.app/", demo: "failed" }, "2026-12-15").reasons.some((r) => r.text.includes("개인정보"))).toBe(true));
+  it("템플릿은 건너뛸 수 없다", () => expect(judgeReleaseReady({ ...p, kind: "템플릿" }, "2026-12-15").ready).toBe(false));
 });

@@ -21,7 +21,7 @@ with sync_playwright() as p:
     g.click("form .btn:not(.quiet)"); ok("자산 이름 필수","적어 주세요" in g.locator("#name-err").inner_text())
     g.set_input_files("#file","/tmp/bad.txt"); ok("txt 거절","골라 주세요" in g.locator("#file-err").inner_text())
     g.set_input_files("#file","/tmp/big.pdf"); ok("5MB 초과 거절","5MB" in g.locator("#file-err").inner_text())
-    g.fill("#name","본문 글꼴"); g.fill("#license","OFL"); ok("막힘 예고","상업용 허용 확인" in g.locator(".hintbox").inner_text()); g.screenshot(path=D+"q4.png",full_page=True)
+    g.fill("#name","본문 글꼴"); g.select_option("#license","OFL"); ok("막힘 예고","상업용 허용 확인" in g.locator(".hintbox").inner_text()); g.screenshot(path=D+"q4.png",full_page=True)
     g.get_by_text("상업용으로 써도 됨").click(); g.get_by_text("템플릿에 넣어").click(); g.set_input_files("#file","/tmp/ofl.pdf"); ok("사본만으로 근거 인정", g.locator(".hintbox").count()==0)
     g.click("form .btn:not(.quiet)"); g.get_by_text("'본문 글꼴'을 저장했어요").wait_for(); ok("파일 1개 저장",len(files())==1)
     with c.expect_page() as pop: g.locator(".filelink").click()

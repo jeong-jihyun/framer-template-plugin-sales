@@ -9,6 +9,11 @@ import { assetErrors, fileError, FILE_TYPES, type AssetText } from "@/lib/valida
 
 const KINDS = ["글꼴", "이미지", "아이콘"] as const;
 const BUCKET = "bench-evidence";
+const LICENSES = [
+  { value: "OFL", label: "OFL (무료 글꼴에 흔함)" }, { value: "CC0", label: "CC0 (조건 없이 사용)" }, { value: "CC BY 4.0", label: "CC BY 4.0 (출처 표시)" },
+  { value: "MIT", label: "MIT (무료 아이콘에 흔함)" }, { value: "Apache 2.0", label: "Apache 2.0" },
+  { value: "직접 제작", label: "직접 제작" }, { value: "직접 촬영", label: "직접 촬영" }, { value: "유료 구매", label: "유료 구매" }, { value: "기타", label: "기타 (출처 칸에 적기)" },
+];
 
 function AssetForm({ itemId, userId, asset, close }: { itemId: string; userId: string; asset?: Asset; close: (saved?: string) => void }) {
   const [t, setT] = useState<AssetText>({ name: asset?.name ?? "", qty: String(asset?.qty ?? 1), license: asset?.license ?? "", evidence: asset?.evidence ?? "", expiresAt: asset?.expiresAt ?? "" });
@@ -57,9 +62,12 @@ function AssetForm({ itemId, userId, asset, close }: { itemId: string; userId: s
       <Field id="name" label="자산 이름" err={errs.name}><input autoFocus placeholder="예: 본문 글꼴 Pretendard" {...bind("name")} /></Field>
       <div className="two">
       <Field id="qty" label="개수 (출처가 같으면 한 번에)" err={errs.qty}><input inputMode="numeric" {...bind("qty")} /></Field>
-      <Field id="license" label="라이선스 종류" err={errs.license}><input list="lic" placeholder="예: OFL, 직접 촬영" {...bind("license")} /></Field>
+      <Field id="license" label="라이선스 종류" err={errs.license}><select {...bind("license")}>
+        <option value="">골라 주세요</option>
+        {LICENSES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+        {t.license && !LICENSES.some((l) => l.value === t.license) && <option value={t.license}>{t.license}</option>}
+      </select></Field>
       </div>
-      <datalist id="lic">{["OFL", "CC0", "CC BY 4.0", "MIT", "직접 제작", "직접 촬영", "유료 구매"].map((l) => <option key={l} value={l} />)}</datalist>
       <fieldset><legend>라이선스 원문을 읽고 확인한 것</legend>
         <label className="tick"><input type="checkbox" checked={commercial} onChange={(e) => setC(e.target.checked)} />상업용으로 써도 됨</label>
         <label className="tick"><input type="checkbox" checked={redistribute} onChange={(e) => setR(e.target.checked)} />템플릿에 넣어 재배포해도 됨</label>

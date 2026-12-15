@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { runScan, saveConfirm, saveContrast, saveScreens } from "@/app/actions";
+import { dropDemo, runScan, saveConfirm, saveContrast, saveScreens } from "@/app/actions";
 import { Field, guard } from "@/components/forms";
 import { Icon } from "@/components/icons";
 import { LightCell } from "@/components/ui";
@@ -12,18 +12,19 @@ const Head = ({ light, children }: { light: Light; children: React.ReactNode }) 
 const at = (p: string) => (p === "/" ? "첫 페이지" : `${p} 쪽`);
 const when = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
-export function LinkCheck({ id, url, scan, confirm, light }: { id: string; url: string; scan: Scan | null; confirm: DemoConfirm; light: Light }) {
+export function LinkCheck({ id, url, scan, confirm, plugin, light }: { id: string; url: string; scan: Scan | null; confirm: DemoConfirm; plugin: boolean; light: Light | null }) {
   const [v, setV] = useState(url);
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
   return (
     <section className="card form">
       <form noValidate onSubmit={(e) => { e.preventDefault(); setErr(""); start(async () => { const r = await guard(() => runScan(id, v)); if (!r.ok) setErr(r.message); }); }}>
-        <Head light={light}>데모 자동 검사</Head>
+        {light ? <Head light={light}>데모 자동 검사</Head> : <><h2>데모 자동 검사</h2><p className="meta">플러그인은 구경용 페이지가 없으면 건너뛰어도 돼요. 있으면 주소를 넣어 검사해 주세요.</p></>}
         <Field id="demo" label="데모 주소" hint="Framer에 게시한 구경용 페이지 주소예요. 깨진 링크, 빈 버튼, 개인정보를 찾아요." err={err}>
           <input id="demo" type="url" inputMode="url" autoCapitalize="none" placeholder="my-shop.framer.website" value={v} onChange={(e) => { setV(e.target.value); setErr(""); }} aria-invalid={!!err} aria-describedby="demo-err" />
         </Field>
         <button className="btn" disabled={busy}>{busy ? "페이지를 읽는 중… (최대 40초)" : scan ? "다시 검사" : "검사하기"}</button>
+        {plugin && url && <button type="button" className="btn quiet" disabled={busy} onClick={() => start(async () => { const r = await guard(() => dropDemo(id)); if (!r.ok) setErr(r.message); })}>데모 없이 진행</button>}
       </form>
       {scan && <div>
         <p className="meta" role="status">{when(scan.at)}에 {scan.pages.length}쪽을 읽었어요.{scan.more && " 30쪽이 넘는 부분은 읽지 않았어요."}</p>

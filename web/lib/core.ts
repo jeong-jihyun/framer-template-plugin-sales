@@ -74,6 +74,9 @@ export type Light = "ok" | "bad" | "todo";
 export type Reason = { area: "권리" | "점검" | "데모"; level: "bad" | "todo"; text: string };
 const SCREEN_NAME: Record<ScreenKey, string> = { desktop: "데스크톱", tablet: "태블릿", mobile: "모바일" };
 
+/** 플러그인은 구경용 페이지가 없을 수 있다. 주소를 적었으면 템플릿과 똑같이 검사한다. */
+export const needsDemo = (item: Item) => item.kind === "템플릿" || !!item.demoUrl;
+
 /** 출시 준비 판정. 이유가 하나라도 남으면 준비 완료가 아니다. */
 export function judgeReleaseReady(item: Item, today: string) {
   const reasons: Reason[] = [];
@@ -83,18 +86,23 @@ export function judgeReleaseReady(item: Item, today: string) {
     const n = countAssets(unlicensed.filter((a) => a.kind === kind));
     if (n) reasons.push({ area: "권리", level: "bad", text: `${kind} ${n}개의 권리 확인이 끝나지 않았어요` });
   }
-  const { broken, unchecked } = checkBreakpoints(item.screens);
-  const names = (ks: ScreenKey[]) => ks.map((k) => SCREEN_NAME[k]).join("·");
-  if (broken.length) reasons.push({ area: "점검", level: "bad", text: `${names(broken)} 화면이 깨져 있어요` });
-  if (unchecked.length) reasons.push({ area: "점검", level: "todo", text: `${names(unchecked)} 화면을 아직 확인하지 않았어요` });
+  const demoNeeded = needsDemo(item);
+  if (demoNeeded) {
+    const { broken, unchecked } = checkBreakpoints(item.screens);
+    const names = (ks: ScreenKey[]) => ks.map((k) => SCREEN_NAME[k]).join("·");
+    if (broken.length) reasons.push({ area: "점검", level: "bad", text: `${names(broken)} 화면이 깨져 있어요` });
+    if (unchecked.length) reasons.push({ area: "점검", level: "todo", text: `${names(unchecked)} 화면을 아직 확인하지 않았어요` });
+  }
   const measured = measureTextContrast(item.contrast);
   const low = measured.filter((c) => !c.pass);
   if (!measured.length) reasons.push({ area: "점검", level: "todo", text: "글자 대비를 아직 재지 않았어요" });
   if (low.length) reasons.push({ area: "점검", level: "bad", text: `${low[0].name} 대비가 ${low[0].ratio.toFixed(1)}이에요. ${low[0].need.toFixed(1)} 이상이어야 해요${low.length > 1 ? ` (외 ${low.length - 1}곳)` : ""}` });
-  if (item.brokenLinks === null) reasons.push({ area: "점검", level: "todo", text: "데모의 링크 확인이 끝나지 않았어요" });
-  else if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크나 빈 버튼이 ${item.brokenLinks}개 있어요` });
-  if (item.demo === "failed") reasons.push({ area: "데모", level: "bad", text: "데모에 개인정보가 있어요. 페이지에서 지우고 다시 검사해 주세요" });
-  if (item.demo === "unchecked") reasons.push({ area: "데모", level: "todo", text: "데모 내용 점검이 끝나지 않았어요" });
+  if (demoNeeded) {
+    if (item.brokenLinks === null) reasons.push({ area: "점검", level: "todo", text: "데모의 링크 확인이 끝나지 않았어요" });
+    else if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크나 빈 버튼이 ${item.brokenLinks}개 있어요` });
+    if (item.demo === "failed") reasons.push({ area: "데모", level: "bad", text: "데모에 개인정보가 있어요. 페이지에서 지우고 다시 검사해 주세요" });
+    if (item.demo === "unchecked") reasons.push({ area: "데모", level: "todo", text: "데모 내용 점검이 끝나지 않았어요" });
+  }
 
   const light = (rs: Reason[]): Light => (rs.some((r) => r.level === "bad") ? "bad" : rs.length ? "todo" : "ok");
   const lights = {
@@ -120,12 +128,12 @@ export function judgeDemo(scan: Scan | null, confirm: DemoConfirm): { brokenLink
 export function checkSteps(item: Item) {
   const { broken, unchecked } = checkBreakpoints(item.screens);
   const c = measureTextContrast(item.contrast);
-  return {
+  const demo = needsDemo(item) ? {
     links: (item.brokenLinks === null ? "todo" : item.brokenLinks ? "bad" : "ok") as Light,
     screens: (broken.length ? "bad" : unchecked.length ? "todo" : "ok") as Light,
-    contrast: (c.some((x) => !x.pass) ? "bad" : c.length ? "ok" : "todo") as Light,
     demo: (item.demo === "failed" ? "bad" : item.demo === "passed" ? "ok" : "todo") as Light,
-  };
+  } : null;
+  return { contrast: (c.some((x) => !x.pass) ? "bad" : c.length ? "ok" : "todo") as Light, demo };
 }
 
 /** 같은 주문 번호는 한 번만 세고, 환불로 표시된 주문은 뺀다. month는 YYYY-MM. */

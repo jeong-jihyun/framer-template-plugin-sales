@@ -182,3 +182,12 @@ export async function saveContrast(id: string, list: ContrastSample[]): Promise<
   }
   return updateItem(id, { contrast: rows });
 }
+
+/** 플러그인만 데모를 뺄 수 있다. 템플릿은 데모 검사가 꼭 필요하다. */
+export async function dropDemo(id: string): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const { data, error } = await (await supabaseServer()).from("bench_items").select("kind").eq("id", String(id)).maybeSingle();
+  if (error) { console.error("dropDemo", error.message); return FAIL; }
+  if (data?.kind !== "플러그인") return { ok: false, message: "템플릿은 데모를 검사해야 해요" };
+  return updateItem(id, { demo_url: "", scan: null, demo_confirm: {}, screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" } });
+}
