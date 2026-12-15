@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       ) : (
         <div className="cols">
           <div className="stack">
-            <LinkCheck key={`l${item.demoUrl}`} id={id} url={item.demoUrl} scan={item.scan} light={st.links} />
+            <LinkCheck key={`l${item.demoUrl}`} id={id} url={item.demoUrl} scan={item.scan} confirm={item.confirm} light={st.links} />
             <DemoCheck key={`d${item.demoUrl}`} id={id} scan={item.scan} confirm={item.confirm} light={st.demo} />
           </div>
           <div className="stack">

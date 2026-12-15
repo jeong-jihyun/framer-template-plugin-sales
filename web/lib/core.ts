@@ -9,7 +9,7 @@ export type Asset = {
 export type ScreenKey = "desktop" | "tablet" | "mobile";
 export type ScreenState = "ok" | "broken" | "unchecked";
 export type ContrastSample = { name: string; fg: string; bg: string; large?: boolean };
-export type DemoConfirm = { name?: boolean; photo?: boolean; brand?: boolean };
+export type DemoConfirm = { plain?: boolean; name?: boolean; photo?: boolean; brand?: boolean };
 export type DemoState = "passed" | "failed" | "unchecked";
 export type Version = { number: string; date: string; changes: string; noticed: boolean };
 export type Item = {
@@ -91,7 +91,7 @@ export function judgeReleaseReady(item: Item, today: string) {
   const low = measured.filter((c) => !c.pass);
   if (!measured.length) reasons.push({ area: "점검", level: "todo", text: "글자 대비를 아직 재지 않았어요" });
   if (low.length) reasons.push({ area: "점검", level: "bad", text: `${low[0].name} 대비가 ${low[0].ratio.toFixed(1)}이에요. ${low[0].need.toFixed(1)} 이상이어야 해요${low.length > 1 ? ` (외 ${low.length - 1}곳)` : ""}` });
-  if (item.brokenLinks === null) reasons.push({ area: "점검", level: "todo", text: "깨진 링크를 아직 찾아보지 않았어요" });
+  if (item.brokenLinks === null) reasons.push({ area: "점검", level: "todo", text: "데모의 링크 확인이 끝나지 않았어요" });
   else if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크나 빈 버튼이 ${item.brokenLinks}개 있어요` });
   if (item.demo === "failed") reasons.push({ area: "데모", level: "bad", text: "데모에 개인정보가 있어요. 페이지에서 지우고 다시 검사해 주세요" });
   if (item.demo === "unchecked") reasons.push({ area: "데모", level: "todo", text: "데모 내용 점검이 끝나지 않았어요" });
@@ -111,7 +111,7 @@ export function judgeDemo(scan: Scan | null, confirm: DemoConfirm): { brokenLink
   const bad = scan.broken.length + scan.empty.length;
   const whole = scan.unknown.length === 0; // 못 읽은 페이지가 있으면 통과로 치지 않는다
   return {
-    brokenLinks: bad || (whole ? 0 : null),
+    brokenLinks: bad || (whole && (!scan.plain.length || confirm.plain) ? 0 : null),
     demo: scan.personal.length ? "failed" : whole && confirm.name && confirm.photo && confirm.brand ? "passed" : "unchecked",
   };
 }

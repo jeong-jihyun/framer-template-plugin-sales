@@ -12,7 +12,7 @@ const Head = ({ light, children }: { light: Light; children: React.ReactNode }) 
 const at = (p: string) => (p === "/" ? "첫 페이지" : `${p} 쪽`);
 const when = (iso: string) => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
-export function LinkCheck({ id, url, scan, light }: { id: string; url: string; scan: Scan | null; light: Light }) {
+export function LinkCheck({ id, url, scan, confirm, light }: { id: string; url: string; scan: Scan | null; confirm: DemoConfirm; light: Light }) {
   const [v, setV] = useState(url);
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
@@ -31,8 +31,13 @@ export function LinkCheck({ id, url, scan, light }: { id: string; url: string; s
           {scan.broken.map((b) => <li key={`b${b.page}${b.to}`}><LightCell v="bad" /><span>{at(b.page)}의 링크가 없는 페이지로 가요: {b.to}</span></li>)}
           {scan.empty.map((b) => <li key={`e${b.page}${b.text}`}><LightCell v="bad" /><span>{at(b.page)}의 &lsquo;{b.text}&rsquo;에 연결된 곳이 없어요</span></li>)}
           {scan.unknown.map((u) => <li key={`u${u}`}><LightCell v="todo" /><span>{at(u)}을(를) 읽지 못했어요. 잠시 후 다시 검사해 주세요</span></li>)}
-          {!scan.broken.length && !scan.empty.length && !scan.unknown.length && <li><LightCell v="ok" /><span>깨진 링크와 빈 버튼이 없어요</span></li>}
+          {!scan.broken.length && !scan.empty.length && !scan.unknown.length && !scan.plain.length && <li><LightCell v="ok" /><span>깨진 링크와 빈 버튼이 없어요</span></li>}
         </ul>
+        {scan.plain.length > 0 && <div className="found gap">
+          <p>연결된 곳이 없는 항목이에요. 눌러야 하는 버튼이 섞여 있으면 Framer에서 링크를 걸고 다시 검사해 주세요.</p>
+          <p className="meta">{scan.plain.map((p) => p.text).join(" · ")}</p>
+          <label className="tick"><input type="checkbox" disabled={busy} checked={!!confirm.plain} onChange={(e) => { const on = e.target.checked; setErr(""); start(async () => { const r = await guard(() => saveConfirm(id, { ...confirm, plain: on })); if (!r.ok) setErr(r.message); }); }} />모두 보기용 글자이고 버튼이 아니에요</label>
+        </div>}
         {scan.external > 0 && <p className="meta gap">다른 사이트로 가는 링크 {scan.external}개는 직접 눌러 확인해 주세요.</p>}
       </div>}
     </section>
@@ -45,7 +50,7 @@ export function DemoCheck({ id, scan, confirm, light }: { id: string; scan: Scan
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
   const set = (k: keyof DemoConfirm, on: boolean) => {
-    const before = c, next = { ...c, [k]: on };
+    const before = c, next = { ...c, plain: confirm.plain, [k]: on };
     setC(next); setErr("");
     start(async () => { const r = await guard(() => saveConfirm(id, next)); if (!r.ok) { setC(before); setErr(r.message); } });
   };

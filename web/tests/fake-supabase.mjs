@@ -7,7 +7,7 @@ http.createServer(async(q,s)=>{const ch=[];for await(const c of q)ch.push(c);con
 if(q.method==="OPTIONS")return J(200,{}); let body={};try{body=raw?JSON.parse(raw):{}}catch{}
 if(u.pathname==="/fix"){fixed=true;return J(200,{})}
 if(u.pathname.startsWith("/site/")){const p=u.pathname.slice(5);const H=(c,h)=>{s.writeHead(c,{"content-type":"text/html; charset=utf-8"});s.end(h)};
- if(p==="/")return H(200,fixed?'<h1>데모</h1><a href="./about">소개</a><p>010-0000-0000</p>':'<h1>데모</h1><a href="./about">소개</a><a href="./gone">없는 쪽</a><a href="#">구매하기</a>');
+ if(p==="/")return H(200,fixed?'<h1>데모</h1><a href="./about">소개</a><a>의뢰인 <b>김예시</b></a><p>010-0000-0000</p>':'<h1>데모</h1><a href="./about">소개</a><a href="./gone">없는 쪽</a><a href="#">구매하기</a>');
  if(p==="/about")return H(200,fixed?"<p>hello@example.com</p>":"<p>문의 010-1234-5678</p>");return H(404,"no")}
 if(u.pathname==="/files")return J(200,[...files.keys()]);
 if(u.pathname.startsWith("/storage/v1/object")){const rest=u.pathname.slice(19),me=who(q)?.sub;

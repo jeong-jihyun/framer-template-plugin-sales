@@ -47,7 +47,8 @@ describe("데모 검사", () => {
     if (!r.ok) throw new Error(r.message);
     expect(r.scan.pages).toEqual(["/", "/about"]);
     expect(r.scan.broken).toEqual([{ page: "/", to: "/gone", status: 404 }]);
-    expect(r.scan.empty.map((e) => e.text)).toEqual(["구매", "빈 것"]);
+    expect(r.scan.empty.map((e) => e.text)).toEqual(["구매"]);
+    expect(r.scan.plain.map((e) => e.text)).toEqual(["빈 것"]);
     expect(r.scan.personal.map((p) => `${p.page} ${p.kind}`)).toEqual(["/ 이메일", "/about 전화번호"]);
     expect(r.scan.external).toBe(1);
     expect(asked.every((u) => u.startsWith(D))).toBe(true);
@@ -57,6 +58,10 @@ describe("데모 검사", () => {
     const { f, asked } = site({ "/": [302, "http://169.254.169.254/latest"] });
     expect((await scanDemo(D, f)).ok).toBe(false);
     expect(asked).toHaveLength(1);
+  });
+  it("안내용 /404 링크는 깨진 링크가 아니다", async () => {
+    const r = await scanDemo(D, site({ "/": `<a href="./404">404 화면 보기</a>` }).f);
+    expect(r.ok && r.scan.broken).toEqual([]);
   });
   it("서버 오류는 깨진 링크로 단정하지 않는다", async () => {
     const { f } = site({ "/": `<a href="/busy">x</a>`, "/busy": [503] });
@@ -72,13 +77,18 @@ describe("데모 검사", () => {
 });
 
 describe("데모 판정", () => {
-  const base: Scan = { at: "", pages: ["/"], more: false, external: 0, embeddable: true, broken: [], unknown: [], empty: [], personal: [] };
+  const base: Scan = { at: "", pages: ["/"], more: false, external: 0, embeddable: true, broken: [], unknown: [], empty: [], plain: [], personal: [] };
   const all = { name: true, photo: true, brand: true };
   it("개인정보가 있으면 직접 확인을 다 해도 막힌다", () => expect(judgeDemo({ ...base, personal: [{ kind: "전화번호", masked: "", page: "/" }] }, all).demo).toBe("failed"));
   it("깨끗하고 세 가지를 확인해야 통과", () => {
     expect(judgeDemo(base, all)).toEqual({ brokenLinks: 0, demo: "passed" });
     expect(judgeDemo(base, { name: true, photo: true }).demo).toBe("unchecked");
     expect(judgeDemo(null, all)).toEqual({ brokenLinks: null, demo: "unchecked" });
+  });
+  it("연결 없는 글자는 사람이 확인해야 통과", () => {
+    const plain = [{ page: "/", text: "Client" }];
+    expect(judgeDemo({ ...base, plain }, all).brokenLinks).toBeNull();
+    expect(judgeDemo({ ...base, plain }, { ...all, plain: true }).brokenLinks).toBe(0);
   });
   it("못 읽은 페이지가 있으면 통과시키지 않는다", () => expect(judgeDemo({ ...base, unknown: ["/x"] }, all)).toEqual({ brokenLinks: null, demo: "unchecked" }));
 });
