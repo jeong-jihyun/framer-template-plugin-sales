@@ -47,7 +47,7 @@ export default function Cafe() {
         <section id="visit" className="cf-visit">
           <div><h2>여는 시간</h2><table><tbody>
             <tr><th scope="row">월–금</th><td>08:00 – 20:00</td></tr><tr><th scope="row">토</th><td>10:00 – 21:00</td></tr><tr><th scope="row">일</th><td>쉬어요</td></tr>
-          </tbody></table><p>마지막 주문은 문 닫기 30분 전입니다.</p></div>
+          </tbody></table><p>마지막 주문은 문 닫기 15분 전입니다.</p></div>
           <div><h2>오시는 길</h2><p>큰길 은행을 끼고 돌아 세탁소 두 번째 옆집. 빨간 차양을 찾으세요.</p>
             <svg viewBox="0 0 420 220" role="img" aria-label="은행과 세탁소를 지나면 나오는 카페 약도"><rect width="420" height="220" rx="18" fill="#CFE0E8" /><path d="M0 150h420M250 0v220" stroke="#fff" strokeWidth="36" /><rect x="150" y="66" width="66" height="54" rx="8" fill="#fff" /><rect x="284" y="78" width="56" height="42" rx="8" fill="#fff" /><rect x="284" y="20" width="56" height="46" rx="8" fill="#E5482F" /><g fill="#16324A" fontSize="17" fontWeight="600" textAnchor="middle"><text x="183" y="99">은행</text><text x="312" y="105">세탁소</text></g><text x="312" y="49" fill="#fff" fontSize="17" fontWeight="700" textAnchor="middle">여기</text></svg></div>
         </section>
