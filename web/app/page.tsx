@@ -38,7 +38,7 @@ export default async function Home() {
 
       {sample && <SampleNote next="/" />}
       {!items.length ? (
-        <section className="card form narrow">
+        <section className="card form">
           <h2>첫 템플릿을 등록해 주세요</h2>
           <p>이름과 종류만 적으면 할 일과 상태를 여기서 볼 수 있어요.</p>
           <Link className="btn" href="/items">상품 등록하러 가기</Link>
@@ -67,7 +67,7 @@ export default async function Home() {
             <p className="goal"><strong>{sold.total}건</strong><span>목표 {goal}건</span></p>
             <div className="bar" role="img" aria-label={`목표 ${goal}건 중 ${sold.total}건`}><i style={{ width: `${Math.min(100, (sold.total / goal) * 100)}%` }} /></div>
             {!best.length && <p className="after">아직 판매 내역이 없어요. 내역 파일 올리기는 5단계에서 열려요.</p>}
-            <ul className="sold">{best.map(([id, n]) => <li key={id}><span>{nameOf(id)}</span><b>{n}건</b></li>)}</ul>
+            {best.length > 0 && <ul className="sold">{best.map(([id, n]) => <li key={id}><span>{nameOf(id)}</span><b>{n}건</b></li>)}</ul>}
           </section>
 
           <section className="card">

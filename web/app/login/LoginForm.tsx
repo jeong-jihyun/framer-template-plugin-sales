@@ -41,7 +41,7 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <section className="card form narrow">
+    <section className="card form">
       {step === "email" ? (
         <form noValidate onSubmit={(e) => { e.preventDefault(); send(); }}>
           <label htmlFor="email">이메일</label>

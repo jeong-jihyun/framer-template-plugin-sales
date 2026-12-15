@@ -1,4 +1,4 @@
-import { PageHead, SampleNote } from "@/components/ui";
+import { PageHead, Progress, SampleNote } from "@/components/ui";
 import { judgeReleaseReady } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
 import { AddItem } from "./ItemForms";
@@ -15,6 +15,7 @@ export default async function Page() {
     <>
       <PageHead title="상품" note={ws.sample ? "예시 데이터" : `${rows.length}개`} />
       {ws.sample ? <SampleNote next="/items" /> : <AddItem first={!rows.length} />}
+      {rows.length > 0 && <Progress label="출시 준비를 마친 상품" done={rows.filter((r) => r.ready).length} total={rows.length} />}
       {rows.length > 0 && <ItemList rows={rows} />}
     </>
   );

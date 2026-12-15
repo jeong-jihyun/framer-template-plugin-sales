@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LightCell, PageHead, SampleNote } from "@/components/ui";
+import { LightCell, PageHead, Progress, SampleNote } from "@/components/ui";
 import { judgeReleaseReady } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
 import { EditItem } from "./EditItem";
@@ -22,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <PageHead title={item.name} note={j.ready ? "준비 완료" : "출시 준비 안 됨"} back={{ href: "/items", label: "상품 목록" }} />
       {ws.sample && <SampleNote next="/items" />}
+      <Progress label="통과한 항목" done={rows.filter((r) => r.v === "ok").length} total={rows.length} />
       <div className="cols">
         <section className="card">
           <h2>출시 상태</h2>

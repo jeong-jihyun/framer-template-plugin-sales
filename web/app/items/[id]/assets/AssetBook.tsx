@@ -51,16 +51,18 @@ function AssetForm({ itemId, userId, asset, close }: { itemId: string; userId: s
   };
 
   return (
-    <form noValidate className="card form narrow" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form noValidate className="card form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <h2>{asset ? "자산 고치기" : "자산 기록"}</h2>
       <Picks legend="종류" name="akind" options={KINDS} value={kind} onChange={setKind} />
       <Field id="name" label="자산 이름" err={errs.name}><input autoFocus placeholder="예: 본문 글꼴 Pretendard" {...bind("name")} /></Field>
-      <Field id="qty" label="개수" hint="출처가 같은 사진 여러 장은 한 번에 적어도 돼요." err={errs.qty}><input inputMode="numeric" {...bind("qty")} /></Field>
+      <div className="two">
+      <Field id="qty" label="개수 (출처가 같으면 한 번에)" err={errs.qty}><input inputMode="numeric" {...bind("qty")} /></Field>
       <Field id="license" label="라이선스 종류" err={errs.license}><input list="lic" placeholder="예: OFL, 직접 촬영" {...bind("license")} /></Field>
+      </div>
       <datalist id="lic">{["OFL", "CC0", "CC BY 4.0", "MIT", "직접 제작", "직접 촬영", "유료 구매"].map((l) => <option key={l} value={l} />)}</datalist>
       <fieldset><legend>라이선스 원문을 읽고 확인한 것</legend>
-        <label className="pick"><input type="checkbox" checked={commercial} onChange={(e) => setC(e.target.checked)} />상업용으로 써도 됨</label>
-        <label className="pick"><input type="checkbox" checked={redistribute} onChange={(e) => setR(e.target.checked)} />템플릿에 넣어 재배포해도 됨</label>
+        <label className="tick"><input type="checkbox" checked={commercial} onChange={(e) => setC(e.target.checked)} />상업용으로 써도 됨</label>
+        <label className="tick"><input type="checkbox" checked={redistribute} onChange={(e) => setR(e.target.checked)} />템플릿에 넣어 재배포해도 됨</label>
       </fieldset>
       <Field id="evidence" label="출처" hint="내려받은 주소나 구매 내역을 적어 주세요. 사본 파일로 대신해도 돼요." err={errs.evidence}><textarea rows={2} {...bind("evidence")} /></Field>
       <Field id="file" label="사본 파일 (PDF·사진, 5MB까지)" err={errs.file}>
@@ -75,7 +77,7 @@ function AssetForm({ itemId, userId, asset, close }: { itemId: string; userId: s
       {missing.length > 0 && <p className="hintbox">이대로 저장하면 출시가 막혀요. 남은 것: {missing.join(", ")}</p>}
       <p className="err" role="alert">{err}</p>
       <button className="btn" disabled={busy}>{busy ? "저장 중…" : "저장"}</button>
-      <button type="button" className="link" disabled={busy} onClick={() => close()}>닫기</button>
+      <button type="button" className="btn quiet" disabled={busy} onClick={() => close()}>닫기</button>
     </form>
   );
 }
@@ -86,7 +88,7 @@ function ImportForm({ itemId, list, close }: { itemId: string; list: Importable[
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
   return (
-    <form className="card form narrow" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await guard(() => importAssets(itemId, on)); if (r.ok) close(`자산 ${on.length}개를 가져왔어요`); else setErr(r.message); }); }}>
+    <form className="card form" onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await guard(() => importAssets(itemId, on)); if (r.ok) close(`자산 ${on.length}개를 가져왔어요`); else setErr(r.message); }); }}>
       <h2>다른 상품에서 가져오기</h2>
       <ul className="rows">
         {list.map((a) => (
@@ -98,7 +100,7 @@ function ImportForm({ itemId, list, close }: { itemId: string; list: Importable[
       </ul>
       <p className="err" role="alert">{err}</p>
       <button className="btn" disabled={busy || !on.length}>{busy ? "가져오는 중…" : on.length ? `${on.length}개 가져오기` : "가져올 자산을 골라 주세요"}</button>
-      <button type="button" className="link" disabled={busy} onClick={() => close()}>닫기</button>
+      <button type="button" className="btn quiet" disabled={busy} onClick={() => close()}>닫기</button>
     </form>
   );
 }

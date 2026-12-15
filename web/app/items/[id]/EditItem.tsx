@@ -30,12 +30,16 @@ export function EditItem({ item }: { item: Pick<Item, "id" | "name" | "kind" | "
       }}>
         <h2>상품 정보</h2>
         <Field id="name" label="상품 이름" err={errs.name}><input {...bind("name")} /></Field>
+        <div className="two">
         <Picks legend="종류" name="kind" options={["템플릿", "플러그인"] as const} value={kind} onChange={(v) => { setKind(v); setMsg({}); }} />
+        <Picks legend="가격" name="paid" options={["유료", "무료"] as const} value={paid ? "유료" : "무료"} onChange={(v) => { setPaid(v === "유료"); setMsg({}); }} />
+        </div>
+        <div className="two">
         {kind === "템플릿"
           ? <Field id="pages" label="페이지 수" err={errs.pages}><input inputMode="numeric" placeholder="예: 6" {...bind("pages")} /></Field>
           : <Field id="compat" label="호환 버전" hint="시험해 본 Framer 버전이나 날짜를 적어 두세요." err={errs.compat}><input placeholder="예: 2026년 12월 Framer에서 확인" {...bind("compat")} /></Field>}
-        <Picks legend="가격" name="paid" options={["유료", "무료"] as const} value={paid ? "유료" : "무료"} onChange={(v) => { setPaid(v === "유료"); setMsg({}); }} />
         {paid && <Field id="priceText" label="마켓플레이스 표시 가격" err={errs.priceText}><input placeholder="예: $49" {...bind("priceText")} /></Field>}
+        </div>
         <Field id="licenseText" label="구매자 라이선스 문구" hint="구매자가 몇 명, 몇 개 사이트에 쓸 수 있는지 적어 주세요." err={errs.licenseText}>
           <textarea rows={3} {...bind("licenseText")} />
         </Field>

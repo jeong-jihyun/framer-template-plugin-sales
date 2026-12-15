@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PageHead, SampleNote } from "@/components/ui";
+import { PageHead, Progress, SampleNote } from "@/components/ui";
 import { judgeReleaseReady } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
 import { currentUser } from "@/lib/supabase/server";
@@ -26,6 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <PageHead title="자산 권리" note={j.unlicensed ? `${j.assetCount}개 중 ${j.unlicensed}개 미확인` : `${j.assetCount}개`} back={{ href: `/items/${id}`, label: item.name }} />
       {ws.sample && <SampleNote next="/items" />}
+      {j.assetCount > 0 && <Progress label="권리를 확인한 자산" done={j.assetCount - j.unlicensed} total={j.assetCount} />}
       <AssetBook itemId={id} userId={user?.id ?? null} assets={item.assets} importable={importable} today={ws.today} />
     </>
   );

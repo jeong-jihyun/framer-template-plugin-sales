@@ -15,7 +15,21 @@ export function PageHead({ title, note, back, children }: { title: string; note?
       {back && <Link className="back" href={back.href}><Icon name="back" size={18} /><span>{back.label}</span></Link>}
       <div className="head-row"><h1>{title}</h1>{note && <p>{note}</p>}</div>
       {children}
+      <svg className="wave" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
+        <path className="wave-back" d="M-180 0V60C-49 60 49 38 180 38C311 38 409 60 540 60C671 60 769 38 900 38C1031 38 1129 60 1260 60C1391 60 1489 38 1620 38V0Z" />
+        <path d="M0 0V6C131 6 229 28 360 28C491 28 589 6 720 6C851 6 949 28 1080 28C1211 28 1309 6 1440 6V0Z" />
+      </svg>
     </header>
+  );
+}
+
+/** 화면마다 하나씩 두는 연두 요약: 몇 개 중 몇 개가 끝났는지 */
+export function Progress({ label, done, total }: { label: string; done: number; total: number }) {
+  return (
+    <section className="card lime">
+      <p className="goal"><b>{label}</b><strong>{done}<small>/{total}</small></strong></p>
+      <div className="bar" role="img" aria-label={`${total}개 중 ${done}개`}><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+    </section>
   );
 }
 
