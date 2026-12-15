@@ -10,7 +10,7 @@ const good = { name: "본문", fg: "#1B2620", bg: "#FFFFFF" };
 const ready = (id: string, name: string, kind: Item["kind"], paid: boolean, version: string): Item => ({
   id, name, kind, paid, priceText: "", pages: kind === "템플릿" ? 4 : undefined, compat: "", licenseText: "구매자 1인 · 사이트 무제한 · 템플릿 재판매 금지",
   assets: [font, photo(2)],
-  screens: { desktop: "ok", tablet: "ok", mobile: "ok" }, contrast: [good], brokenLinks: 0, demo: "passed",
+  screens: { desktop: "ok", tablet: "ok", mobile: "ok" }, contrast: [good], brokenLinks: 0, demo: "passed", demoUrl: "", scan: null, confirm: {},
   versions: [{ number: version, date: "2026-11-20", changes: "첫 공개", noticed: true }],
 });
 

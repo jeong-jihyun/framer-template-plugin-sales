@@ -42,3 +42,18 @@ export function fileError(f: { type: string; size: number }): string | null {
   if (f.size > FILE_MAX) return "5MB보다 작은 파일을 골라 주세요";
   return null;
 }
+
+export type ContrastText = { name: string; fg: string; bg: string };
+export const HEX = /^#[0-9a-f]{6}$/i;
+/** #을 빼거나 세 글자로 적어도 받는다. */
+export function cleanHex(v: string): string {
+  const s = v.trim().replace(/^#?/, "#").toUpperCase();
+  return /^#[0-9A-F]{3}$/.test(s) ? `#${[...s.slice(1)].map((c) => c + c).join("")}` : s;
+}
+export function contrastErrors(c: ContrastText): Partial<Record<keyof ContrastText, string>> {
+  const e: Partial<Record<keyof ContrastText, string>> = {};
+  if (len(c.name) < 1 || len(c.name) > 30) e.name = "글자 이름을 30자 안으로 적어 주세요";
+  if (!HEX.test(cleanHex(c.fg))) e.fg = "색은 #4A2A3F처럼 적어 주세요";
+  if (!HEX.test(cleanHex(c.bg))) e.bg = "색은 #FFFFFF처럼 적어 주세요";
+  return e;
+}

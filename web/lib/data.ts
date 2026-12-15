@@ -1,6 +1,6 @@
 import "server-only";
 import { currentUser, supabaseServer } from "./supabase/server";
-import type { Asset, Inquiry, Item, Sale, Version } from "./core";
+import { judgeDemo, type Asset, type Inquiry, type Item, type Sale, type Version } from "./core";
 import * as sample from "./sample";
 
 export type Workspace = {
@@ -23,7 +23,7 @@ export async function loadWorkspace(): Promise<Workspace> {
   const today = seoulDate(new Date());
   const [profile, items, sales, inquiries] = await Promise.all([
     sb.from("bench_profiles").select("sales_goal").maybeSingle(),
-    sb.from("bench_items").select("id,name,kind,paid,price_text,pages,compat,license_text,screens,contrast,broken_links,demo_state,bench_assets(id,name,kind,qty,license,evidence,file_name,commercial,redistribute,expires_at,created_at),bench_versions(number,released_on,changes,noticed)").order("created_at"),
+    sb.from("bench_items").select("id,name,kind,paid,price_text,pages,compat,license_text,screens,contrast,demo_url,scan,demo_confirm,bench_assets(id,name,kind,qty,license,evidence,file_name,commercial,redistribute,expires_at,created_at),bench_versions(number,released_on,changes,noticed)").order("created_at"),
     sb.from("bench_sales").select("order_no,item_id,sold_on,refunded").gte("sold_on", `${today.slice(0, 7)}-01`),
     sb.from("bench_inquiries").select("id,item_id,summary,received_at,status,refund").eq("status", "대기"),
   ]);
@@ -32,7 +32,7 @@ export async function loadWorkspace(): Promise<Workspace> {
     sample: false, today, goal: profile.data?.sales_goal ?? 20,
     items: must(items, "상품").map((r): Item => ({
       id: r.id, name: r.name, kind: r.kind, paid: r.paid, priceText: r.price_text, pages: r.pages ?? undefined, compat: r.compat, licenseText: r.license_text, screens: r.screens, contrast: r.contrast,
-      brokenLinks: r.broken_links, demo: r.demo_state,
+      ...judgeDemo(r.scan, r.demo_confirm), demoUrl: r.demo_url, scan: r.scan, confirm: r.demo_confirm,
       assets: [...r.bench_assets].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).map((a): Asset => ({
         id: a.id, name: a.name, kind: a.kind, qty: a.qty, license: a.license, evidence: a.evidence, fileName: a.file_name ?? undefined,
         commercial: a.commercial, redistribute: a.redistribute, expiresAt: a.expires_at ?? undefined,

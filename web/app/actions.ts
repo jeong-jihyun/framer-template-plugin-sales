@@ -1,7 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
-import { assetErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
+import { cleanDemoUrl, scanDemo } from "@/lib/scan";
+import type { ContrastSample, DemoConfirm, ScreenKey, ScreenState } from "@/lib/core";
+import { assetErrors, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
 
 export type Result = { ok: true } | { ok: false; message: string };
 const LOGIN: Result = { ok: false, message: "로그인 시간이 지났어요. 다시 로그인해 주세요." };
@@ -131,4 +133,51 @@ export async function importAssets(itemId: string, ids: string[]): Promise<Resul
   if (ins.error) { console.error("importAssets insert", ins.error.message); await dropFiles(made); return FAIL; }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+async function updateItem(id: string, row: Record<string, unknown>): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const { data, error } = await (await supabaseServer()).from("bench_items").update({ ...row, updated_at: new Date().toISOString() }).eq("id", String(id)).select("id");
+  if (error) { console.error("updateItem", error.message); return FAIL; }
+  if (!data.length) return { ok: false, message: "이 상품은 이미 지워졌어요" };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** 데모를 읽어 검사하고 결과를 저장한다. 읽지 못하면 이전 결과를 그대로 둔다. */
+export async function runScan(id: string, rawUrl: string): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const url = cleanDemoUrl(String(rawUrl));
+  if (!url) return { ok: false, message: "Framer에 게시한 주소를 적어 주세요 (예: my-shop.framer.website)" };
+  const { data: old, error } = await (await supabaseServer()).from("bench_items").select("demo_url,scan").eq("id", String(id)).maybeSingle();
+  if (error) { console.error("runScan read", error.message); return FAIL; }
+  if (!old) return { ok: false, message: "이 상품은 이미 지워졌어요" };
+  if (old.scan && Date.now() - Date.parse(old.scan.at) < 10_000) return { ok: false, message: "방금 검사했어요. 10초 뒤에 다시 눌러 주세요" };
+  const r = await scanDemo(url, fetch);
+  if (!r.ok) return r;
+  // 다른 데모로 바꾸면 눈으로 확인한 것도 처음부터 다시 한다.
+  const reset = old.demo_url !== url ? { screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" }, demo_confirm: {} } : {};
+  return updateItem(id, { demo_url: url, scan: r.scan, ...reset });
+}
+
+export async function saveScreens(id: string, s: Record<ScreenKey, ScreenState>): Promise<Result> {
+  const ok = (v: unknown) => v === "ok" || v === "broken" || v === "unchecked";
+  if (!ok(s?.desktop) || !ok(s?.tablet) || !ok(s?.mobile)) return FAIL;
+  return updateItem(id, { screens: { desktop: s.desktop, tablet: s.tablet, mobile: s.mobile } });
+}
+
+export async function saveConfirm(id: string, c: DemoConfirm): Promise<Result> {
+  return updateItem(id, { demo_confirm: { name: !!c?.name, photo: !!c?.photo, brand: !!c?.brand } });
+}
+
+export async function saveContrast(id: string, list: ContrastSample[]): Promise<Result> {
+  if (!Array.isArray(list) || list.length > 20) return { ok: false, message: "글자 색은 20개까지 적을 수 있어요" };
+  const rows: ContrastSample[] = [];
+  for (const c of list) {
+    const t = { name: String(c?.name), fg: String(c?.fg), bg: String(c?.bg) };
+    const bad = Object.values(contrastErrors(t))[0];
+    if (bad) return { ok: false, message: bad };
+    rows.push({ name: t.name.trim(), fg: cleanHex(t.fg), bg: cleanHex(t.bg), large: !!c.large });
+  }
+  return updateItem(id, { contrast: rows });
 }

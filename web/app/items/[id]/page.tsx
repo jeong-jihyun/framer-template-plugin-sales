@@ -35,7 +35,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             ))}
           </ul>
           <Link className="btn" href={`/items/${item.id}/assets`}>자산 권리 {j.assetCount ? "보기" : "기록하기"}</Link>
-          <p className="meta after">출시 점검은 4단계, 버전 기록은 5단계에서 열려요.</p>
+          <Link className="btn gap" href={`/items/${item.id}/check`}>출시 점검 {j.lights.check === "ok" ? "보기" : "하기"}</Link>
+          <p className="meta after">버전 기록은 5단계에서 열려요.</p>
         </section>
         {ws.sample ? (
           <section className="card">
