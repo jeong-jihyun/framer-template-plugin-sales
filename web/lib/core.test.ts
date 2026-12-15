@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, recordAssetLicense, remindPendingInquiries } from "./core";
 import { assetErrors, goalError, itemNameError, safeNext } from "./validate";
+import { cleanBuyUrl, askErrors, shelfErrors } from "./validate";
+import { shelfState, soonExpiring } from "./core";
+import { replyMail } from "./reply";
 import { inquiries, items, sales, SAMPLE_TODAY } from "./sample";
 
 const folio = items[0], shop = items[1];
@@ -77,7 +80,36 @@ describe("입력 규칙", () => {
     expect(goalError("30")).toBeNull();
   });
   it("로그인 뒤 다른 사이트로 보내지 않는다", () => {
-    for (const bad of ["https://x.com", "//x.com", "/\\x.com", "", null]) expect(safeNext(bad)).toBe("/");
-    expect(safeNext("/items")).toBe("/items");
+    for (const bad of ["https://x.com", "//x.com", "/\\x.com", "", null]) expect(safeNext(bad)).toBe("/admin");
+    expect(safeNext("/admin/items")).toBe("/admin/items");
+  });
+});
+
+describe("상점", () => {
+  const item = items[1];
+  const shelf = { published: true, summary: "", detail: "", buyUrl: "", coverPath: null };
+  it("구매 주소는 정해 둔 곳만", () => {
+    expect(cleanBuyUrl("gumroad.com/l/a")).toBe("https://gumroad.com/l/a");
+    expect(cleanBuyUrl("http://shop.lemonsqueezy.com/b")).toBe("https://shop.lemonsqueezy.com/b");
+    expect(cleanBuyUrl(" ")).toBe("");
+    for (const bad of ["https://evil.com", "https://gumroad.com.evil.com", "https://x@gumroad.com", "javascript:alert(1)", "https://notgumroad.com"]) expect(cleanBuyUrl(bad)).toBeNull();
+    expect(shelfErrors({ summary: "가".repeat(81), detail: "", buyUrl: "" }).summary).toBeTruthy();
+  });
+  it("권리가 빠지거나 기한이 지나면 내려간다", () => {
+    expect(shelfState(item, "2026-12-16")).toBe("off");
+    expect(shelfState({ ...item, shelf }, "2026-12-16")).toBe("on");
+    expect(shelfState({ ...item, shelf, assets: [] }, "2026-12-16")).toBe("hidden");
+    expect(shelfState({ ...item, shelf, assets: [{ ...item.assets[0], expiresAt: "2026-12-15" }] }, "2026-12-16")).toBe("hidden");
+  });
+  it("30일 안에 끝나는 라이선스만 알린다", () => {
+    const at = (d: string) => ({ ...item, assets: [{ ...item.assets[0], expiresAt: d }] });
+    expect(soonExpiring([at("2027-01-15"), at("2026-12-16"), at("2027-01-16"), at("2026-12-15")], "2026-12-16").map((x) => x.days)).toEqual([0, 30]);
+  });
+  it("문의는 메일·내용·동의가 모두 있어야 한다", () => {
+    expect(Object.keys(askErrors({ email: "a", body: " ", agree: false }))).toEqual(["email", "body", "agree"]);
+    expect(askErrors({ email: "a@b.co", body: "가", agree: true })).toEqual({});
+  });
+  it("메일 주소에 섞인 글자로 받는 사람을 늘리지 못한다", () => {
+    expect(replyMail({ email: "a@b.co?bcc=x@y.z", refund: false, summary: "&" }, "카페")).toMatch(/^mailto:a@b\.co%3Fbcc%3Dx%40y\.z\?subject=/);
   });
 });

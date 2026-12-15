@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Icon } from "@/components/icons";
+import { Preview } from "@/components/Preview";
+import { PageHead } from "@/components/ui";
+import { SHOWCASE } from "@/lib/showcase";
+import { coverUrl, priceOf, storeItems } from "@/lib/store";
+
+type P = { params: Promise<{ slug: string }> };
+async function find(slug: string) {
+  const sample = SHOWCASE.find((s) => s.slug === slug);
+  if (sample) return { sample, item: null };
+  const items = await storeItems();
+  if (items === null) throw new Error("상품을 불러오지 못했습니다");
+  return { sample: null, item: items.find((i) => i.id === slug) ?? null };
+}
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { sample, item } = await find((await params).slug);
+  const x = sample ?? item, img = sample ? `/covers/${sample.slug}.webp` : coverUrl(item?.cover_path ?? null);
+  return x ? { title: x.name, description: x.summary, openGraph: { title: x.name, description: x.summary, ...(img ? { images: [img] } : {}) } } : {};
+}
+const Has = ({ list }: { list: string[] }) => <ul className="has">{list.map((h) => <li key={h}><Icon name="ok" size={20} />{h}</li>)}</ul>;
+
+export default async function Page({ params }: P) {
+  const { sample, item } = await find((await params).slug);
+  const back = { href: "/#items", label: "상품 모두 보기" };
+  if (sample) return (
+    <>
+      <PageHead title={sample.name} back={back}><p className="store-lead">{sample.summary}</p></PageHead>
+      <div className="product">
+        <Preview src={`/demo/${sample.slug}`} name={sample.name} />
+        <div className="stack">
+          <section className="card lime buy"><p className="price"><span>예정가</span><b>{sample.price}</b></p><p>아직 살 수 없는 견본이에요. 필요하시면 알려 주세요. 원하는 분이 많은 것부터 판매를 시작해요.</p><Link className="btn" href={`/ask?t=${sample.slug}&topic=%EC%A0%9C%EC%9E%91%20%EC%9A%94%EC%B2%AD`}>이 상품이 필요해요</Link></section>
+          <section className="card"><h2>이런 상품이에요</h2><p className="gap">{sample.detail}</p><Has list={sample.has} />{sample.note && <p className="hintbox gap">{sample.note}</p>}</section>
+        </div>
+      </div>
+    </>
+  );
+  if (!item) notFound();
+  const cover = coverUrl(item.cover_path);
+  return (
+    <>
+      <PageHead title={item.name} back={back}><p className="store-lead">{item.summary}</p></PageHead>
+      <div className="product">
+        <div className="preview">{cover && <img className="cover" src={cover} alt={`${item.name} 화면`} />}{item.demo_url && <a className="btn quiet" href={item.demo_url} target="_blank" rel="noopener noreferrer">실제 화면 열어 보기<Icon name="out" size={18} /></a>}</div>
+        <div className="stack">
+          <section className="card lime buy"><p className="price"><span>가격</span><b>{priceOf(item)}</b></p>
+            {item.buy_url ? <><a className="btn" href={item.buy_url} target="_blank" rel="noopener">{item.paid ? "구매하러 가기" : "무료로 받기"}<Icon name="out" size={18} /></a><p className="meta">{new URL(item.buy_url).hostname.replace(/^www\./, "")}에서 {item.paid ? "결제해요" : "받아요"}.</p></> : <p>구매 방법은 문의로 알려 드려요.</p>}
+            <Link className={item.buy_url ? "btn white" : "btn"} href={`/ask?t=${item.id}`}>문의하기</Link></section>
+          <section className="card"><h2>이런 상품이에요</h2><p className="gap pre">{item.detail}</p>
+            <dl><dt>종류</dt><dd>{item.kind}{item.pages ? ` · ${item.pages}페이지` : ""}</dd>{item.version && <><dt>버전</dt><dd>{item.version}</dd></>}{item.compat && <><dt>호환</dt><dd>{item.compat}</dd></>}{item.license_text && <><dt>사용 조건</dt><dd>{item.license_text}</dd></>}</dl></section>
+        </div>
+      </div>
+    </>
+  );
+}

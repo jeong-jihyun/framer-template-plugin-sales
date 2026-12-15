@@ -1,5 +1,5 @@
 // 설계 시안의 예시 값. 로그인·저장(2단계)이 붙기 전까지 화면을 확인하는 용도다.
-import type { Asset, Inquiry, Item, Sale } from "./core";
+import { NO_SHELF, type Asset, type Inquiry, type Item, type Sale } from "./core";
 
 export const SAMPLE_TODAY = "2026-12-15";
 
@@ -10,7 +10,7 @@ const good = { name: "본문", fg: "#1B2620", bg: "#FFFFFF" };
 const ready = (id: string, name: string, kind: Item["kind"], paid: boolean, version: string): Item => ({
   id, name, kind, paid, priceText: "", pages: kind === "템플릿" ? 4 : undefined, compat: "", licenseText: "구매자 1인 · 사이트 무제한 · 템플릿 재판매 금지",
   assets: [font, photo(2)],
-  screens: { desktop: "ok", tablet: "ok", mobile: "ok" }, contrast: [good], brokenLinks: 0, demo: "passed", demoUrl: "", scan: null, confirm: {},
+  screens: { desktop: "ok", tablet: "ok", mobile: "ok" }, contrast: [good], brokenLinks: 0, demo: "passed", demoUrl: "", scan: null, confirm: {}, shelf: NO_SHELF,
   versions: [{ number: version, date: "2026-11-20", changes: "첫 공개", noticed: true }],
 });
 

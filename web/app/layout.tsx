@@ -1,16 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
-import { Shell } from "@/components/Shell";
-import { currentUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: { default: "판짜기공방", template: "%s · 판짜기공방" },
-  description: "Framer 템플릿·플러그인 제작자를 위한 출시 점검과 판매 기록 도구",
+  metadataBase: new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "localhost:3000"}`),
+  title: { default: "판짜기공방 · Framer 홈페이지 템플릿", template: "%s · 판짜기공방" },
+  description: "글과 사진만 바꾸면 되는 Framer 홈페이지 템플릿과 플러그인. 사기 전에 실제 화면을 눌러 보세요.",
+  openGraph: { siteName: "판짜기공방", locale: "ko_KR", images: ["/covers/cafe.webp"] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FFE57A" };
-
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
-  return <html lang="ko"><body><Shell email={user?.email ?? null}>{children}</Shell></body></html>;
-}
+export default function RootLayout({ children }: { children: React.ReactNode }) { return <html lang="ko"><body>{children}</body></html>; }

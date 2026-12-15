@@ -6,9 +6,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={"width":698,"height":812}); g=c.new_page(); errs=[]; g.set_default_timeout(9000)
     c.route("https://shop.framer.website/**",lambda r:r.fulfill(body="<body style='margin:0;font:40px sans-serif;background:#eef'><h1>DEMO</h1><p>Template preview</p>",content_type="text/html"))
     g.on("console",lambda m:errs.append(m.text) if m.type=="error" else None)
-    g.goto(U+"/items/table-autofill"); g.get_by_text("출시 점검 하기").click(); g.get_by_text("버튼 글자 3.2").wait_for(); ok("예시 점검 화면",True)
+    g.goto(U+"/admin/items/table-autofill"); g.get_by_text("출시 점검 하기").click(); g.get_by_text("버튼 글자 3.2").wait_for(); ok("예시 점검 화면",True)
     g.goto(U+"/login"); g.fill("#email","s4@example.com"); g.click("button.btn"); g.fill("#code","123456"); g.get_by_text("첫 템플릿을 등록").wait_for()
-    g.goto(U+"/items"); g.fill("#name","가게 랜딩"); g.click("form .btn:not(.quiet)"); g.locator(".item-card").click(); g.get_by_text("출시 점검 하기").click(); g.wait_for_selector("#demo"); a=g.url; g.screenshot(path=D+"r1.png",full_page=True)
+    g.goto(U+"/admin/items"); g.fill("#name","가게 랜딩"); g.click("form .btn:not(.quiet)"); g.locator(".item-card").click(); g.get_by_text("출시 점검 하기").click(); g.wait_for_selector("#demo"); a=g.url; g.screenshot(path=D+"r1.png",full_page=True)
     g.fill("#demo","https://example.com"); g.get_by_role("button",name="검사하기").click(); g.wait_for_function("document.querySelector('#demo-err').textContent"); ok("Framer 주소가 아니면 거절","Framer에 게시한" in g.locator("#demo-err").inner_text())
     
     for x in ("지어낸","얼굴 사진","실제 회사"): g.locator(".tick",has_text=x).click()
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     if "방금 검사" in g.locator("#demo-err").inner_text(): ok("연달아 검사 막음",True)
     urllib.request.urlopen(F+"/fix"); g.wait_for_timeout(10500); g.get_by_role("button",name="다시 검사").click(); g.get_by_text("의뢰인 김예시").wait_for(); ok("연결 없는 글자는 확인 전까지 할 일", g.locator(".lime strong").inner_text().startswith("3")); g.get_by_text("모두 보기용 글자").click(); g.wait_for_function("document.querySelector('.lime strong').textContent.startsWith('4')"); ok("고친 뒤 4/4 통과", "4" == g.locator(".lime strong").inner_text().split("/")[0].strip()); ok("가짜 예시 번호는 통과", "찾지 못했어요" in g.locator(".main").inner_text()); g.screenshot(path=D+"r3.png",full_page=True)
     g.goto(a.replace("/check","")); ok("상세의 점검이 초록","화면·대비·링크·데모를 모두 통과했어요" in g.locator(".main").inner_text())
-    g.goto(U+"/items"); g.get_by_role("button",name="상품 등록").click(); g.fill("#name","표 채우기"); g.get_by_text("플러그인",exact=True).click(); g.click("form .btn:not(.quiet)"); g.locator(".item-card",has_text="표 채우기").click(); g.get_by_text("출시 점검 하기").click(); g.get_by_text("건너뛰어도 돼요").wait_for(); ok("플러그인은 데모 없이 1개만", g.locator(".lime strong").inner_text()=="0/1" and g.get_by_text("세 화면 확인").count()==0); g.screenshot(path=D+"r4.png")
+    g.goto(U+"/admin/items"); g.get_by_role("button",name="상품 등록").click(); g.fill("#name","표 채우기"); g.get_by_text("플러그인",exact=True).click(); g.click("form .btn:not(.quiet)"); g.locator(".item-card",has_text="표 채우기").click(); g.get_by_text("출시 점검 하기").click(); g.get_by_text("건너뛰어도 돼요").wait_for(); ok("플러그인은 데모 없이 1개만", g.locator(".lime strong").inner_text()=="0/1" and g.get_by_text("세 화면 확인").count()==0); g.screenshot(path=D+"r4.png")
     g.fill("#demo","shop.framer.website"); g.get_by_role("button",name="검사하기").click(); g.get_by_text("데모 없이 진행").wait_for(); ok("주소를 넣으면 4개 모두", g.locator(".lime strong").inner_text().endswith("/4")); g.get_by_text("데모 없이 진행").click(); g.get_by_text("건너뛰어도 돼요").wait_for(); ok("데모 빼기",True)
     for w in (320,390,698,890,1280):
         g.set_viewport_size({"width":w,"height":844}); g.goto(a); g.wait_for_timeout(300); sw=g.evaluate("document.documentElement.scrollWidth")

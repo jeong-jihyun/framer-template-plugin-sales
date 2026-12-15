@@ -16,11 +16,13 @@ export type Item = {
   id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean;
   priceText: string; pages?: number; compat: string; licenseText: string;
   assets: Asset[]; screens: Record<ScreenKey, ScreenState>; contrast: ContrastSample[];
-  brokenLinks: number | null; demo: DemoState; demoUrl: string; scan: Scan | null; confirm: DemoConfirm; versions: Version[];
+  brokenLinks: number | null; demo: DemoState; demoUrl: string; scan: Scan | null; confirm: DemoConfirm; versions: Version[]; shelf: Shelf;
 };
+export type Shelf = { published: boolean; summary: string; detail: string; buyUrl: string; coverPath: string | null };
+export const NO_SHELF: Shelf = { published: false, summary: "", detail: "", buyUrl: "", coverPath: null };
 export type Sale = { orderNo: string; itemId: string; date: string; refunded: boolean };
 export type Inquiry = {
-  id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean;
+  id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean; about?: string; topic?: string; email?: string; deleteOn?: string;
 };
 
 /** 자산 하나의 권리에서 모자란 것. 비어 있으면 통과. 근거는 글이나 사본 파일 중 하나면 된다. */
@@ -111,6 +113,17 @@ export function judgeReleaseReady(item: Item, today: string) {
     version: (item.versions.length ? "ok" : "todo") as Light,
   };
   return { ready: reasons.length === 0, reasons, lights, unlicensed: countAssets(unlicensed), assetCount: countAssets(item.assets) };
+}
+
+/** 손님에게 실제로 보이는가. DB의 bench_store_items()와 같은 규칙: 권리가 모자라거나 데모에 개인정보가 있으면 자동으로 내려간다. */
+export function shelfState(item: Item, today: string): "off" | "on" | "hidden" {
+  if (!item.shelf.published) return "off";
+  return item.assets.length && !blockUnlicensedAssets(item.assets, today).length && !item.scan?.personal.length ? "on" : "hidden";
+}
+/** 기한이 곧 끝나는 라이선스를 가까운 순으로 */
+export function soonExpiring(items: Item[], today: string, within = 30) {
+  return items.flatMap((item) => item.assets.filter((a) => a.expiresAt && a.expiresAt >= today).map((a) => ({ item, asset: a, days: dayNo(a.expiresAt!) - dayNo(today) })))
+    .filter((x) => x.days <= within).sort((a, b) => a.days - b.days);
 }
 
 /** 자동 검사 결과와 직접 확인을 합쳐 판정한다. 개인정보가 하나라도 있으면 예외 없이 막는다. */

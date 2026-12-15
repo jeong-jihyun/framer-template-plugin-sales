@@ -204,3 +204,36 @@ dt { color: var(--muted); } dd { margin: 0; }
   .stats strong { font-size: 2.5rem; }
   .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 견본 화면 */
+.demo-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px clamp(18px, 5vw, 72px); background: #24281C; color: #fff; font: 400 .9375rem/1.5 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; }
+.demo-note a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.pd { display: flex; flex-direction: column; min-height: 100vh; } .pd main { flex: 1; display: grid; gap: 28px; align-content: center; width: 100%; max-width: 1080px; margin: 0 auto; padding: 40px 20px; }
+.pd h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.03em; } .pd h1 + p { margin-top: 10px; font-size: 1.125rem; }
+@media (min-width: 840px) { .pd main { grid-template-columns: 1fr 460px; align-items: center; gap: 64px; } }
+
+/* 손님용 상점 */
+.store-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) max(var(--gutter), calc((100% - 1120px) / 2 + var(--gutter))) 4px; background: var(--yellow); }
+.store-top nav { display: flex; gap: clamp(12px, 4vw, 32px); font-weight: 600; } .store-top a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; }
+.store .main { max-width: 1120px; padding: 0 var(--gutter) 64px; grid-area: auto; } .store .head { margin: 0 calc(50% - 50vw) 72px; padding: 16px max(var(--gutter), calc(50vw - 560px + var(--gutter))) 14px; border-radius: 0; }
+.store { overflow-x: clip; } .store .head h1 { font-size: clamp(1.9rem, 4.6vw, 3.4rem); line-height: 1.22; letter-spacing: -.035em; text-wrap: balance; } .store-lead { max-width: 38em; margin-top: 10px; font-size: 1.0625rem; }
+.anchor { scroll-margin-top: 16px; } .gap-b { margin-bottom: 24px; }
+.shelf { margin-bottom: 56px; } .shelf h2, .how h2, .faq h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); letter-spacing: -.02em; }
+.shelf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 36px 24px; margin-top: 18px; }
+.goods { display: grid; gap: 4px; justify-items: start; } .goods-pic { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 26px; border: 1px solid var(--line); border-radius: 16px; background: var(--yellow-soft); }
+.goods-pic > b { display: grid; place-items: center; height: 100%; padding: 16px; font-size: 1.5rem; text-align: center; } .goods-pic > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 15px; }
+.goods-pic .goods-phone { position: absolute; right: 14px; bottom: -18px; width: 21%; height: auto; border: 3px solid #fff; border-radius: 12px; box-shadow: 0 6px 18px #24281c33; }
+.goods-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; width: 100%; } .goods-name b { font-size: 1.25rem; } .goods-name span { font-weight: 600; } .goods .chip { margin-top: 6px; }
+.ask-band { display: grid; gap: 18px; padding: 28px 24px; margin-bottom: 56px; } .ask-band h2 { font-size: 1.5rem; } .btn.white { background: #fff; }
+.how { margin-bottom: 56px; } .how ol { display: grid; gap: 24px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: h; } .how li { counter-increment: h; display: grid; grid-template-columns: 44px 1fr; gap: 2px 14px; } .how li::before { content: counter(h); grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 99px; background: var(--yellow); font-weight: 700; } .how b { font-size: 1.125rem; }
+.faq details { border-bottom: 1px solid var(--line); } .faq summary { padding: 16px 0; font-size: 1.0625rem; font-weight: 600; cursor: pointer; } .faq details p { padding: 0 0 18px; max-width: 44em; }
+.store-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 24px max(var(--gutter), calc((100% - 1120px) / 2 + var(--gutter))) calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); } .store-foot p { flex: 1 1 260px; font-size: .9375rem; } .store-foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.product { display: grid; gap: 24px; align-items: start; } .preview { display: grid; gap: 12px; min-width: 0; } .two-seg { grid-template-columns: 1fr 1fr; } .two-seg button { min-height: 48px; } .cover { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; }
+.buy { display: grid; gap: 12px; } .price { display: flex; align-items: baseline; justify-content: space-between; } .price b { font-size: clamp(1.25rem, 5vw, 1.75rem); text-align: right; } .has { display: grid; gap: 10px; margin-top: 16px; } .has li { display: flex; align-items: center; gap: 10px; } .has svg { flex: none; padding: 3px; border-radius: 7px; background: var(--lime); color: var(--lime-ink); } .pre { white-space: pre-line; }
+.trap { position: absolute; left: -9999px; }
+@media (min-width: 700px) { .how ol { grid-template-columns: repeat(3, 1fr); } .ask-band { grid-template-columns: 1fr 260px; align-items: center; } }
+@media (min-width: 900px) { .product { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); } }
+.store .logo { height: 48px; padding: 8px 12px; border-radius: 10px; } .store-lead { max-width: 46em; text-wrap: pretty; } .how li { grid-template-rows: auto 1fr; } .how li b { align-self: center; }
+.shelf-state { display: flex; align-items: center; gap: 10px; } .inq p.quote { margin-top: 10px; } .inq .asset-head { justify-content: space-between; flex-wrap: wrap; }
+.links { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; } .links a { font-size: .9375rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; } .brand .links .account { max-width: 34vw; }
+@media (min-width: 840px) { .links { flex-direction: column; align-items: flex-start; gap: 0; } .brand .links .account { max-width: 168px; } }

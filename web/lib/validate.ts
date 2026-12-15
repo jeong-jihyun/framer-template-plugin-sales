@@ -10,7 +10,7 @@ export function goalError(v: string): string | null {
 }
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** 로그인 뒤 돌아갈 곳. 우리 사이트 안 주소만 허용한다. */
-export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\])/.test(n) ? n : "/");
+export const safeNext = (n: string | null | undefined) => (n && /^\/(?![/\\])/.test(n) ? n : "/admin");
 
 const len = (s: string) => [...s.trim()].length;
 export type AssetText = { name: string; qty: string; license: string; evidence: string; expiresAt: string };
@@ -72,5 +72,35 @@ export function versionErrors(v: VersionText, latest: string | null): Partial<Re
   if (len(v.changes) < 1) e.changes = "바뀐 내용을 적어 주세요";
   else if (len(v.changes) > 500) e.changes = "바뀐 내용을 500자 안으로 적어 주세요";
   if (len(v.notice) > 500) e.notice = "공지 문구를 500자 안으로 적어 주세요";
+  return e;
+}
+
+export type AskText = { email: string; body: string; agree: boolean };
+export function askErrors(a: AskText): Partial<Record<keyof AskText, string>> {
+  const e: Partial<Record<keyof AskText, string>> = {};
+  if (!EMAIL_RE.test(a.email.trim()) || a.email.trim().length > 200) e.email = "이메일 주소를 다시 확인해 주세요";
+  if (len(a.body) < 1) e.body = "문의 내용을 적어 주세요";
+  else if (len(a.body) > 500) e.body = "내용을 500자 안으로 적어 주세요";
+  if (!a.agree) e.agree = "동의해 주셔야 답을 드릴 수 있어요";
+  return e;
+}
+
+/** 구매 버튼이 갈 수 있는 곳. 엉뚱한 주소로 손님을 보내지 않도록 정해 둔다. */
+export const BUY_HOSTS = ["framer.com", "framer.link", "lemonsqueezy.com", "gumroad.com", "polar.sh", "contra.com"];
+/** 비우면 "", 쓸 수 없는 주소면 null */
+export function cleanBuyUrl(raw: string): string | null {
+  const s = raw.trim();
+  if (!s) return "";
+  let u: URL;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
+  u.protocol = "https:";
+  return !u.username && !u.port && u.href.length <= 500 && BUY_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`)) ? u.href : null;
+}
+export type ShelfText = { summary: string; detail: string; buyUrl: string };
+export function shelfErrors(s: ShelfText): Partial<Record<keyof ShelfText, string>> {
+  const e: Partial<Record<keyof ShelfText, string>> = {};
+  if (len(s.summary) > 80) e.summary = "한 줄 소개를 80자 안으로 적어 주세요";
+  if (len(s.detail) > 1000) e.detail = "설명을 1,000자 안으로 적어 주세요";
+  if (cleanBuyUrl(s.buyUrl) === null) e.buyUrl = "Framer, Lemon Squeezy, Gumroad, Polar, Contra의 구매 주소만 쓸 수 있어요";
   return e;
 }

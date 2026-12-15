@@ -41,15 +41,3 @@ export function SampleNote({ next }: { next: string }) {
     </section>
   );
 }
-
-export function ComingSoon({ title, stage, points }: { title: string; stage: number; points: string[] }) {
-  return (
-    <>
-      <PageHead title={title} note={`${stage}단계에서 열려요`} />
-      <section className="card soon">
-        <h2>이 화면에서 할 일</h2>
-        <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
-      </section>
-    </>
-  );
-}

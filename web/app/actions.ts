@@ -2,10 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { cleanDemoUrl, scanDemo } from "@/lib/scan";
+import { judgeReleaseReady } from "@/lib/core";
+import { loadWorkspace } from "@/lib/data";
 import type { ContrastSample, DemoConfirm, ScreenKey, ScreenState } from "@/lib/core";
 import { PLACES, referralUrl } from "@/lib/referral";
 import type { SaleRow } from "@/lib/salesfile";
-import { assetErrors, compareVersions, versionErrors, type VersionText, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
+import { cleanBuyUrl, shelfErrors, type ShelfText, assetErrors, compareVersions, versionErrors, type VersionText, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
 
 export type Result = { ok: true } | { ok: false; message: string };
 const LOGIN: Result = { ok: false, message: "로그인 시간이 지났어요. 다시 로그인해 주세요." };
@@ -26,9 +28,10 @@ export async function deleteItem(id: string): Promise<Result> {
   if (!(await currentUser())) return LOGIN;
   const sb = await supabaseServer();
   const { data: files, error: readError } = await sb.from("bench_assets").select("file_path").eq("item_id", String(id)).not("file_path", "is", null);
+  const { data: shelf } = await sb.from("bench_items").select("cover_path").eq("id", String(id)).maybeSingle();
   if (readError) { console.error("deleteItem read", readError.message); return { ok: false, message: "지우지 못했어요. 잠시 후 다시 눌러 주세요." }; }
   const { error } = await sb.from("bench_items").delete().eq("id", String(id));
-  if (!error) await dropFiles((files ?? []).map((f) => f.file_path));
+  if (!error) { await dropFiles((files ?? []).map((f) => f.file_path)); await dropFiles([shelf?.cover_path ?? null], COVERS); }
   if (error) { console.error("deleteItem", error.message); return { ok: false, message: "지우지 못했어요. 잠시 후 다시 눌러 주세요." }; }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -45,12 +48,12 @@ export async function saveGoal(value: string): Promise<Result> {
   return { ok: true };
 }
 
-const BUCKET = "bench-evidence";
+const BUCKET = "bench-evidence", COVERS = "bench-covers";
 /** 기록을 먼저 지우고 파일을 지운다. 파일 지우기에 실패해도 기록은 이미 맞으므로 남은 파일만 로그에 적는다. */
-async function dropFiles(paths: (string | null)[]) {
+async function dropFiles(paths: (string | null)[], bucket = BUCKET) {
   const list = paths.filter((p): p is string => !!p);
   if (!list.length) return;
-  const { error } = await (await supabaseServer()).storage.from(BUCKET).remove(list);
+  const { error } = await (await supabaseServer()).storage.from(bucket).remove(list);
   if (error) console.error("dropFiles", error.message, list.length);
 }
 
@@ -209,7 +212,7 @@ export async function addVersion(itemId: string, input: VersionText & { noticed:
   revalidatePath("/", "layout");
   return { ok: true };
 }
-async function changeRow(table: "bench_versions" | "bench_referrals" | "bench_sales_imports", id: string, row: Record<string, unknown> | null): Promise<Result> {
+async function changeRow(table: "bench_versions" | "bench_referrals" | "bench_sales_imports" | "bench_inquiries", id: string, row: Record<string, unknown> | null): Promise<Result> {
   if (!(await currentUser())) return LOGIN;
   const t = (await supabaseServer()).from(table);
   const { error } = await (row ? t.update(row) : t.delete()).eq("id", String(id));
@@ -248,4 +251,62 @@ export async function importSales(input: { market: string; fileName: string; has
   if (error) { console.error("importSales", error.message); return FAIL as ImportResult; }
   revalidatePath("/", "layout");
   return { ok: true, ...(data as { added: number; changed: number; same: number }) };
+}
+
+export async function setAnswered(id: string, on: boolean) { return changeRow("bench_inquiries", id, { status: on ? "답변함" : "대기" }); }
+export async function deleteInquiry(id: string) { return changeRow("bench_inquiries", id, null); }
+
+/** 상점 설명을 저장하고 걸거나 내린다. 출시 준비가 끝나지 않은 상품은 걸 수 없다. */
+export async function saveShelf(id: string, input: ShelfText & { publish: boolean; cover: string | "keep" | null }): Promise<Result> {
+  const user = await currentUser();
+  if (!user) return LOGIN;
+  const t: ShelfText = { summary: String(input.summary), detail: String(input.detail), buyUrl: String(input.buyUrl) };
+  const bad = Object.values(shelfErrors(t))[0];
+  if (bad) return { ok: false, message: bad };
+  if (input.cover && input.cover !== "keep" && !new RegExp(`^${user.id}/[0-9a-f-]{36}\\.(png|jpg|webp)$`).test(String(input.cover))) return FAIL;
+  const ws = await loadWorkspace();
+  const item = ws.items.find((i) => i.id === id);
+  if (!item) return { ok: false, message: "이 상품은 이미 지워졌어요" };
+  if (!ws.owner) return { ok: false, message: "상점 주인만 상품을 걸 수 있어요" };
+  if (input.publish) {
+    if (!t.summary.trim()) return { ok: false, message: "한 줄 소개를 적어야 걸 수 있어요" };
+    if (!judgeReleaseReady(item, ws.today).ready) return { ok: false, message: "권리와 점검을 모두 마쳐야 걸 수 있어요" };
+  }
+  const r = await updateItem(id, { summary: t.summary.trim(), detail: t.detail.trim(), buy_url: cleanBuyUrl(t.buyUrl), published: !!input.publish, ...(input.cover === "keep" ? {} : { cover_path: input.cover }) });
+  if (r.ok && input.cover !== "keep") await dropFiles([item.shelf.coverPath], COVERS);
+  return r;
+}
+
+export async function saveRetention(days: number): Promise<Result> {
+  const user = await currentUser();
+  if (!user) return LOGIN;
+  if (![30, 90, 180, 365].includes(Number(days))) return { ok: false, message: "보관 기간을 골라 주세요" };
+  const { error } = await (await supabaseServer()).from("bench_profiles").upsert({ user_id: user.id, retention_days: Number(days) });
+  if (error) { console.error("saveRetention", error.message); return FAIL; }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** 판짜기공방에 저장한 것만 모두 지운다. 로그인 계정은 다른 앱과 함께 쓰므로 남긴다. */
+export async function wipeMine(): Promise<Result> {
+  const user = await currentUser();
+  if (!user) return LOGIN;
+  const sb = await supabaseServer();
+  const no: Result = { ok: false, message: "모두 지우지 못했어요. 다시 누르면 남은 것부터 이어서 지워요." };
+  // 파일을 먼저 지운다. 기록이 먼저 사라지면 남은 파일을 찾을 수 없다.
+  for (const bucket of [BUCKET, COVERS]) {
+    for (;;) {
+      const { data, error } = await sb.storage.from(bucket).list(user.id, { limit: 100 });
+      if (error) { console.error("wipeMine list", error.message); return no; }
+      if (!data.length) break;
+      const r = await sb.storage.from(bucket).remove(data.map((f) => `${user.id}/${f.name}`));
+      if (r.error || !r.data.length) { console.error("wipeMine files", r.error?.message ?? "nothing removed"); return no; }
+    }
+  }
+  for (const t of ["bench_inquiries", "bench_referrals", "bench_sales_imports", "bench_items", "bench_profiles"] as const) {
+    const { error } = await sb.from(t).delete().eq("user_id", user.id);
+    if (error) { console.error("wipeMine", t, error.message); return no; }
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
