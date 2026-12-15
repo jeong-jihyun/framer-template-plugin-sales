@@ -52,3 +52,9 @@ export const inquiries: Inquiry[] = [
   { id: "q3", itemId: "afternoon-portfolio", summary: "환불하고 싶어요", receivedAt: "2026-12-11", status: "대기", refund: true },
   { id: "q4", itemId: "photo-diary", summary: "사진 비율을 바꾸고 싶어요", receivedAt: "2026-12-03", status: "답변함" },
 ];
+
+export const referrals = [
+  { id: "r1", code: "", name: "템플릿 소개 글", place: "블로그", url: "", disclosed: true, total: 41, month: 12 },
+  { id: "r2", code: "", name: "만드는 과정 영상", place: "영상", url: "", disclosed: true, total: 18, month: 7 },
+  { id: "r3", code: "", name: "월간 소식", place: "뉴스레터", url: "", disclosed: false, total: 6, month: 6 },
+];

@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { cleanDemoUrl, scanDemo } from "@/lib/scan";
 import type { ContrastSample, DemoConfirm, ScreenKey, ScreenState } from "@/lib/core";
-import { assetErrors, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
+import { PLACES, referralUrl } from "@/lib/referral";
+import type { SaleRow } from "@/lib/salesfile";
+import { assetErrors, compareVersions, versionErrors, type VersionText, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
 
 export type Result = { ok: true } | { ok: false; message: string };
 const LOGIN: Result = { ok: false, message: "로그인 시간이 지났어요. 다시 로그인해 주세요." };
@@ -190,4 +192,59 @@ export async function dropDemo(id: string): Promise<Result> {
   if (error) { console.error("dropDemo", error.message); return FAIL; }
   if (data?.kind !== "플러그인") return { ok: false, message: "템플릿은 데모를 검사해야 해요" };
   return updateItem(id, { demo_url: "", scan: null, demo_confirm: {}, screens: { desktop: "unchecked", tablet: "unchecked", mobile: "unchecked" } });
+}
+
+export async function addVersion(itemId: string, input: VersionText & { noticed: boolean }): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const sb = await supabaseServer();
+  const { data, error } = await sb.from("bench_versions").select("number").eq("item_id", String(itemId));
+  if (error) { console.error("addVersion read", error.message); return FAIL; }
+  const latest = data.map((d) => d.number as string).sort(compareVersions).at(-1) ?? null;
+  const v = { number: String(input.number), date: String(input.date), changes: String(input.changes), notice: String(input.notice) };
+  const bad = Object.values(versionErrors(v, latest))[0];
+  if (bad) return { ok: false, message: bad };
+  const ins = await sb.from("bench_versions").insert({ item_id: String(itemId), number: v.number.trim(), released_on: v.date, changes: v.changes.trim(), notice: v.notice.trim(), noticed: !!input.noticed });
+  if (ins.error) { console.error("addVersion", ins.error.message); return FAIL; }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+async function changeRow(table: "bench_versions" | "bench_referrals" | "bench_sales_imports", id: string, row: Record<string, unknown> | null): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const t = (await supabaseServer()).from(table);
+  const { error } = await (row ? t.update(row) : t.delete()).eq("id", String(id));
+  if (error) { console.error("changeRow", table, error.message); return FAIL; }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+export async function setNoticed(id: string, on: boolean) { return changeRow("bench_versions", id, { noticed: !!on }); }
+export async function deleteVersion(id: string) { return changeRow("bench_versions", id, null); }
+export async function setDisclosed(id: string, on: boolean) { return changeRow("bench_referrals", id, { disclosed: !!on }); }
+export async function deleteReferral(id: string) { return changeRow("bench_referrals", id, null); }
+export async function undoImport(id: string) { return changeRow("bench_sales_imports", id, null); }
+
+export async function addReferral(input: { name: string; place: string; url: string; disclosed: boolean }): Promise<Result> {
+  if (!(await currentUser())) return LOGIN;
+  const name = String(input.name).trim(), url = referralUrl(String(input.url));
+  if (!name || [...name].length > 40) return { ok: false, message: "링크 이름을 40자 안으로 적어 주세요" };
+  if (!PLACES.includes(input.place as never)) return { ok: false, message: "걸어 둔 곳을 골라 주세요" };
+  if (!url) return { ok: false, message: "Framer 추천 링크를 적어 주세요 (framer.com, framer.link 등)" };
+  const { error } = await (await supabaseServer()).from("bench_referrals").insert({ name, place: input.place, url, disclosed: !!input.disclosed });
+  if (error) { console.error("addReferral", error.message); return FAIL; }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export type ImportResult = { ok: true; added: number; changed: number; same: number } | { ok: false; message: string };
+export async function importSales(input: { market: string; fileName: string; hasRefund: boolean; rows: SaleRow[] }): Promise<ImportResult> {
+  if (!(await currentUser())) return LOGIN as ImportResult;
+  const market = String(input.market).trim();
+  if (!market || market.length > 30) return { ok: false, message: "판 곳을 골라 주세요" };
+  if (!Array.isArray(input.rows) || !input.rows.length) return { ok: false, message: "합칠 판매 내역이 없어요" };
+  if (input.rows.length > 5000) return { ok: false, message: "한 번에 5,000건까지 올릴 수 있어요. 기간을 나눠 주세요" };
+  const rows = input.rows.map((r) => ({ o: String(r.o).slice(0, 100), i: String(r.i), d: String(r.d), r: !!r.r }));
+  if (rows.some((r) => !r.o || !/^\d{4}-\d{2}-\d{2}$/.test(r.d))) return { ok: false, message: "읽을 수 없는 줄이 있어요. 칸을 다시 골라 주세요" };
+  const { data, error } = await (await supabaseServer()).rpc("bench_import_sales", { p_market: market, p_file: String(input.fileName).slice(0, 200), p_has_refund: !!input.hasRefund, p_rows: rows });
+  if (error) { console.error("importSales", error.message); return FAIL as ImportResult; }
+  revalidatePath("/", "layout");
+  return { ok: true, ...(data as { added: number; changed: number; same: number }) };
 }

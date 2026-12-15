@@ -57,3 +57,20 @@ export function contrastErrors(c: ContrastText): Partial<Record<keyof ContrastTe
   if (!HEX.test(cleanHex(c.bg))) e.bg = "색은 #FFFFFF처럼 적어 주세요";
   return e;
 }
+
+export function compareVersions(a: string, b: string): number {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+  return 0;
+}
+export type VersionText = { number: string; date: string; changes: string; notice: string };
+export function versionErrors(v: VersionText, latest: string | null): Partial<Record<keyof VersionText, string>> {
+  const e: Partial<Record<keyof VersionText, string>> = {};
+  if (!/^\d{1,4}(\.\d{1,4}){0,2}$/.test(v.number.trim())) e.number = "버전은 1.4처럼 숫자와 점으로 적어 주세요";
+  else if (latest && compareVersions(v.number.trim(), latest) <= 0) e.number = `이전 버전(${latest})보다 큰 번호를 적어 주세요`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) e.date = "올린 날짜를 골라 주세요";
+  if (len(v.changes) < 1) e.changes = "바뀐 내용을 적어 주세요";
+  else if (len(v.changes) > 500) e.changes = "바뀐 내용을 500자 안으로 적어 주세요";
+  if (len(v.notice) > 500) e.notice = "공지 문구를 500자 안으로 적어 주세요";
+  return e;
+}

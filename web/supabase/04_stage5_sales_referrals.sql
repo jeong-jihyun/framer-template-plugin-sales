@@ -1,0 +1,9 @@
+-- 판짜기공방 5단계. 적용됨(2026-12-15, migration bench_stage5_sales_referrals)
+-- 전문은 Supabase 대시보드 > Database > Migrations 의 같은 이름에 있다. 구조 요약:
+--   bench_sales_imports : 올린 파일 기록. 지우면 그 파일로 들어온 판매도 함께 지워진다.
+--   bench_sales         : market(판 곳)·import_id 추가, 기본 키 (user_id, market, order_no)
+--   bench_referrals     : 추천 링크(code = 짧은 주소). url은 framer 주소만
+--   bench_clicks        : 날짜별 클릭 수. 로그인 사용자도 읽기만 가능, 더하기는 bench_click()만
+--   bench_import_sales(판곳, 파일이름, 환불칸있음, 줄들) : 한 번에 합치기(모두 되거나 모두 안 됨)
+--   bench_sales_count(부터, 까지) : 환불을 뺀 상품별 건수
+--   bench_click(code, 셀지) : 비로그인 방문자용. 횟수만 더하고 보낼 주소를 돌려준다

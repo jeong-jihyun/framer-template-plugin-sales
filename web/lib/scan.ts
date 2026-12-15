@@ -1,8 +1,8 @@
 // 게시된 Framer 데모를 읽어 깨진 링크·빈 버튼·개인정보를 찾는다. 네트워크는 fetcher로만 나간다.
 import { parse } from "node-html-parser";
+import { FRAMER_HOSTS } from "./hosts";
 import { scanDemoForPersonalData, type Found } from "./personal";
 
-export const FRAMER_HOSTS = ["framer.app", "framer.website", "framer.ai", "framer.media", "framer.photos", "framer.wiki"];
 export function isFramerUrl(raw: string | URL): boolean {
   let u: URL;
   try { u = new URL(raw); } catch { return false; }

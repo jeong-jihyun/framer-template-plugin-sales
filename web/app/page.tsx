@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { LightCell, PageHead, SampleNote } from "@/components/ui";
-import { aggregateSalesByItem, judgeReleaseReady, remindPendingInquiries } from "@/lib/core";
+import { judgeReleaseReady, remindPendingInquiries } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
 
 export default async function Home() {
-  const { sample, today, goal, items, sales, inquiries } = await loadWorkspace();
+  const { sample, today, goal, items, sold, inquiries } = await loadWorkspace();
   const judged = items.map((item) => ({ item, ...judgeReleaseReady(item, today) }));
   const ready = judged.filter((j) => j.ready).length;
   const unlicensed = judged.reduce((n, j) => n + j.unlicensed, 0);
   const pending = remindPendingInquiries(inquiries, today);
   const month = today.slice(0, 7);
   const monthName = `${Number(month.slice(5))}월`;
-  const sold = aggregateSalesByItem(sales, month);
   const blocked = judged.filter((j) => !j.ready);
   const nameOf = (id: string) => items.find((i) => i.id === id)?.name ?? "지워진 상품";
   const best = Object.entries(sold.byItem).sort((a, b) => b[1] - a[1]);
@@ -66,7 +65,7 @@ export default async function Home() {
             <h2>{monthName} 판매</h2>
             <p className="goal"><strong>{sold.total}건</strong><span>목표 {goal}건</span></p>
             <div className="bar" role="img" aria-label={`목표 ${goal}건 중 ${sold.total}건`}><i style={{ width: `${Math.min(100, (sold.total / goal) * 100)}%` }} /></div>
-            {!best.length && <p className="after">아직 판매 내역이 없어요. 내역 파일 올리기는 5단계에서 열려요.</p>}
+            {!best.length && <p className="after">아직 이번 달 판매 내역이 없어요. <Link className="text-link" href="/sales/import">내역 파일 올리기</Link></p>}
             {best.length > 0 && <ul className="sold">{best.map(([id, n]) => <li key={id}><span>{nameOf(id)}</span><b>{n}건</b></li>)}</ul>}
           </section>
 

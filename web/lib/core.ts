@@ -11,7 +11,7 @@ export type ScreenState = "ok" | "broken" | "unchecked";
 export type ContrastSample = { name: string; fg: string; bg: string; large?: boolean };
 export type DemoConfirm = { plain?: boolean; name?: boolean; photo?: boolean; brand?: boolean };
 export type DemoState = "passed" | "failed" | "unchecked";
-export type Version = { number: string; date: string; changes: string; noticed: boolean };
+export type Version = { id?: string; notice?: string; number: string; date: string; changes: string; noticed: boolean };
 export type Item = {
   id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean;
   priceText: string; pages?: number; compat: string; licenseText: string;
