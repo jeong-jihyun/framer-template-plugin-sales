@@ -21,7 +21,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {TABS.map((t) => {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
           return (
-            <Link key={t.href} href={t.href} className={`tab${t.href === "/sales" ? " tab-mid" : ""}`} aria-current={on ? "page" : undefined}>
+            <Link key={t.href} href={t.href} className="tab" aria-current={on ? "page" : undefined}>
               <span className="tab-icon"><Icon name={t.icon} /></span>{t.label}
             </Link>
           );

@@ -2,24 +2,26 @@ import type { Light } from "@/lib/core";
 import { Icon } from "./icons";
 
 const WORD: Record<Light, string> = { ok: "통과", bad: "막힘", todo: "할 일" };
-/** 권리 → 점검 → 버전 세 칸 신호등. 색과 함께 글자·모양으로도 구분한다. */
-export function Lights({ lights }: { lights: { rights: Light; check: Light; version: Light } }) {
-  const cells = [["권리", lights.rights], ["점검", lights.check], ["버전", lights.version]] as const;
+/** 신호등 한 칸. 색·모양·읽어 주는 글자로 함께 구분한다. */
+export function LightCell({ v }: { v: Light }) {
+  return <span className={`light ${v}`} title={WORD[v]}><Icon name={v} size={16} /><span className="sr">{WORD[v]}</span></span>;
+}
+
+/** 모든 화면이 함께 쓰는 노란 머리 영역 */
+export function PageHead({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
   return (
-    <ul className="lights">
-      {cells.map(([name, v]) => (
-        <li key={name} className={`light ${v}`}><Icon name={v} size={16} /><span>{name}</span><span className="sr">{WORD[v]}</span></li>
-      ))}
-    </ul>
+    <header className="head">
+      <div className="head-row"><h1>{title}</h1>{note && <p>{note}</p>}</div>
+      {children}
+    </header>
   );
 }
 
 export function ComingSoon({ title, stage, points }: { title: string; stage: number; points: string[] }) {
   return (
     <>
-      <h1 className="page-title">{title}</h1>
+      <PageHead title={title} note={`${stage}단계에서 열려요`} />
       <section className="card soon">
-        <p className="chip">{stage}단계에서 열려요</p>
         <h2>이 화면에서 할 일</h2>
         <ul>{points.map((p) => <li key={p}>{p}</li>)}</ul>
       </section>
