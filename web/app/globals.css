@@ -3,7 +3,7 @@
 :root {
   --yellow: #FFE57A; --yellow-soft: #FFF3BF; --lime: #DFF3AE; --lime-ink: #3D5A12;
   --bg: #fff; --ink: #24281C; --muted: #5C6352; --line: #E8EADF; --gray: #F1F2EC;
-  --orange: #E8710A; --danger: #B23227; --danger-bg: #FDE9E6;
+  --orange: #E8710A; --orange-ink: #A34A00; --orange-bg: #FFE9D6; --danger: #B23227;
   --gutter: 20px; --tabbar: 72px;
 }
 * { box-sizing: border-box; }
@@ -51,7 +51,7 @@ h2, caption { font-size: 1.125rem; line-height: 1.45; font-weight: 700; text-ali
 .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
 .meta { font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .chip { flex: none; border-radius: 999px; padding: 3px 10px; font-size: .8125rem; line-height: 1.4; font-weight: 600; background: var(--gray); }
-.chip.bad { background: var(--danger-bg); color: var(--danger); }
+.chip.bad { background: var(--orange-bg); color: var(--orange-ink); }
 .chip.info { background: var(--yellow-soft); }
 .cols, .stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .todo-card { padding-bottom: 8px; }
@@ -81,7 +81,7 @@ h2, caption { font-size: 1.125rem; line-height: 1.45; font-weight: 700; text-ali
 .status tbody tr { border-top: 1px solid var(--line); }
 .light { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; vertical-align: middle; }
 .light.ok { background: var(--lime); color: var(--lime-ink); }
-.light.bad { background: var(--danger); color: #fff; }
+.light.bad { background: var(--orange); color: #fff; }
 .light.todo { background: var(--gray); color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .875rem; color: var(--muted); }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -118,6 +118,7 @@ input[type="checkbox"]:checked { background-color: var(--orange); background-ima
 .btn.quiet { background: #fff; border: 1px solid #A9AE9D; font-weight: 600; }
 .link { min-height: 48px; padding: 0 20px; border: 1px solid #A9AE9D; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .link:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+.left { margin-top: 6px; font-size: .9375rem; color: var(--orange-ink); }
 .link.danger, .err { color: var(--danger); }
 .link.danger { border-color: var(--danger); }
 .err { font-size: .9375rem; } .err:empty { display: none; }

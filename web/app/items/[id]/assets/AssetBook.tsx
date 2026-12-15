@@ -133,7 +133,7 @@ export function AssetBook({ itemId, userId, assets, importable, today }: { itemI
               {a.evidence && <p className="evidence">{/^https?:\/\/\S+$/.test(a.evidence.trim()) ? <a href={a.evidence.trim()} target="_blank" rel="noopener noreferrer">{a.evidence.trim()}</a> : a.evidence}</p>}
               {a.fileName && userId && <p><a className="filelink" href={`/evidence/${a.id}`} target="_blank" rel="noopener">사본 보기: {a.fileName}</a></p>}
               {a.expiresAt && <p className="meta">기한 {a.expiresAt}</p>}
-              {missing.length > 0 && <p className="err">남은 것: {missing.join(", ")}</p>}
+              {missing.length > 0 && <p className="left">남은 것: {missing.join(", ")}</p>}
               {userId && <div className="card-actions">
                 <button className="link" aria-label={`${a.name} 고치기`} onClick={() => { setMode({ edit: a.id }); setOk(""); }}>고치기</button>
                 <ConfirmDelete what={a.name} warn="이 자산 기록과 사본 파일이 지워져요." run={() => deleteAsset(a.id)} />
