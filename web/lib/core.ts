@@ -1,0 +1,118 @@
+// 판짜기공방 계산 엔진. 화면·서버가 함께 쓰는 순수 함수만 둔다. (기능정의서 3~5장)
+
+export type AssetKind = "글꼴" | "이미지" | "아이콘";
+export type Asset = {
+  name: string; kind: AssetKind; license: string; evidence: string;
+  commercial: boolean; redistribute: boolean; expiresAt?: string;
+};
+export type ScreenKey = "desktop" | "tablet" | "mobile";
+export type ScreenState = "ok" | "broken" | "unchecked";
+export type ContrastSample = { name: string; fg: string; bg: string; large?: boolean };
+export type DemoState = "passed" | "failed" | "unchecked";
+export type Version = { number: string; date: string; changes: string; noticed: boolean };
+export type Item = {
+  id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean;
+  assets: Asset[]; screens: Record<ScreenKey, ScreenState>; contrast: ContrastSample[];
+  brokenLinks: number; demo: DemoState; versions: Version[];
+};
+export type Sale = { orderNo: string; itemId: string; date: string; refunded: boolean };
+export type Inquiry = {
+  id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean;
+};
+
+/** 상업용·재배포가 모두 허용되고 근거가 적힌 자산만 통과한다. 통과 못 한 자산을 돌려준다. */
+export function blockUnlicensedAssets(assets: Asset[]): Asset[] {
+  return assets.filter((a) => !(a.commercial && a.redistribute && a.evidence.trim()));
+}
+
+export function checkBreakpoints(screens: Record<ScreenKey, ScreenState>) {
+  const keys: ScreenKey[] = ["desktop", "tablet", "mobile"];
+  return {
+    broken: keys.filter((k) => screens[k] === "broken"),
+    unchecked: keys.filter((k) => screens[k] === "unchecked"),
+  };
+}
+
+function luminance(hex: string): number {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) throw new Error("색은 #RRGGBB 형식이어야 해요");
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(m[1].slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(fg: string, bg: string): number {
+  const [hi, lo] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** 기준: 보통 글자 4.5, 큰 글자 3.0. 판정은 반올림 전 값으로 하고, 보이는 값은 버림한다. */
+export function measureTextContrast(samples: ContrastSample[]) {
+  return samples.map((s) => {
+    const raw = contrastRatio(s.fg, s.bg);
+    const need = s.large ? 3 : 4.5;
+    return { ...s, ratio: Math.floor(raw * 10) / 10, need, pass: raw >= need };
+  });
+}
+
+export type Light = "ok" | "bad" | "todo";
+export type Reason = { area: "권리" | "점검" | "데모"; level: "bad" | "todo"; text: string };
+const SCREEN_NAME: Record<ScreenKey, string> = { desktop: "데스크톱", tablet: "태블릿", mobile: "모바일" };
+
+/** 출시 준비 판정. 이유가 하나라도 남으면 준비 완료가 아니다. */
+export function judgeReleaseReady(item: Item) {
+  const reasons: Reason[] = [];
+  const unlicensed = blockUnlicensedAssets(item.assets);
+  if (item.assets.length === 0) reasons.push({ area: "권리", level: "todo", text: "기록한 자산이 아직 없어요" });
+  for (const kind of ["글꼴", "이미지", "아이콘"] as const) {
+    const n = unlicensed.filter((a) => a.kind === kind).length;
+    if (n) reasons.push({ area: "권리", level: "bad", text: `${kind} ${n}개의 상업용·재배포 근거가 없어요` });
+  }
+  const { broken, unchecked } = checkBreakpoints(item.screens);
+  const names = (ks: ScreenKey[]) => ks.map((k) => SCREEN_NAME[k]).join("·");
+  if (broken.length) reasons.push({ area: "점검", level: "bad", text: `${names(broken)} 화면이 깨져 있어요` });
+  if (unchecked.length) reasons.push({ area: "점검", level: "todo", text: `${names(unchecked)} 화면을 아직 확인하지 않았어요` });
+  const measured = measureTextContrast(item.contrast);
+  const low = measured.filter((c) => !c.pass);
+  if (!measured.length) reasons.push({ area: "점검", level: "todo", text: "글자 대비를 아직 재지 않았어요" });
+  if (low.length) reasons.push({ area: "점검", level: "bad", text: `${low[0].name} 대비가 ${low[0].ratio.toFixed(1)}이에요. ${low[0].need.toFixed(1)} 이상이어야 해요${low.length > 1 ? ` (외 ${low.length - 1}곳)` : ""}` });
+  if (item.brokenLinks > 0) reasons.push({ area: "점검", level: "bad", text: `깨진 링크가 ${item.brokenLinks}개 있어요` });
+  if (item.demo === "failed") reasons.push({ area: "데모", level: "bad", text: "데모에 실제 연락처처럼 보이는 값이 있어요" });
+  if (item.demo === "unchecked") reasons.push({ area: "데모", level: "todo", text: "데모 내용을 아직 점검하지 않았어요" });
+
+  const light = (rs: Reason[]): Light => (rs.some((r) => r.level === "bad") ? "bad" : rs.length ? "todo" : "ok");
+  const lights = {
+    rights: light(reasons.filter((r) => r.area === "권리")),
+    check: light(reasons.filter((r) => r.area !== "권리")),
+    version: (item.versions.length ? "ok" : "todo") as Light,
+  };
+  return { ready: reasons.length === 0, reasons, lights, unlicensed: unlicensed.length };
+}
+
+/** 같은 주문 번호는 한 번만 세고, 환불로 표시된 주문은 뺀다. month는 YYYY-MM. */
+export function aggregateSalesByItem(sales: Sale[], month?: string) {
+  const refunded = new Set(sales.filter((s) => s.refunded).map((s) => s.orderNo));
+  const seen = new Set<string>();
+  const byItem: Record<string, number> = {};
+  let total = 0;
+  for (const s of sales) {
+    if (seen.has(s.orderNo) || refunded.has(s.orderNo)) continue;
+    if (month && !s.date.startsWith(month)) continue;
+    seen.add(s.orderNo);
+    byItem[s.itemId] = (byItem[s.itemId] ?? 0) + 1;
+    total++;
+  }
+  return { total, byItem };
+}
+
+const dayNo = (ymd: string) => Math.floor(Date.parse(`${ymd.slice(0, 10)}T00:00:00Z`) / 86400000);
+/** 답을 기다리는 문의를 오래된 순으로. 하루가 지나면 due. */
+export function remindPendingInquiries(inquiries: Inquiry[], today: string) {
+  return inquiries
+    .filter((q) => q.status === "대기")
+    .map((q) => ({ ...q, days: dayNo(today) - dayNo(q.receivedAt) }))
+    .map((q) => ({ ...q, due: q.days >= 1 }))
+    .sort((a, b) => b.days - a.days);
+}

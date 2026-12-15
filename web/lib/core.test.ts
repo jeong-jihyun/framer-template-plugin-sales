@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, remindPendingInquiries } from "./core";
+import { inquiries, items, sales, SAMPLE_TODAY } from "./sample";
+
+const folio = items[0], shop = items[1];
+
+describe("권리", () => {
+  it("근거 없는 자산 1개를 찾는다", () => expect(blockUnlicensedAssets(folio.assets).map((a) => a.name)).toEqual(["카페 사진"]));
+  it("공백만 적은 근거는 근거가 아니다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], evidence: "  " }])).toHaveLength(1));
+  it("재배포가 안 되면 막는다", () => expect(blockUnlicensedAssets([{ ...shop.assets[0], redistribute: false }])).toHaveLength(1));
+});
+describe("대비", () => {
+  it("흑백은 21", () => expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21));
+  it("4.48은 4.5로 올려 통과시키지 않는다", () => {
+    const [c] = measureTextContrast([{ name: "x", fg: "#777777", bg: "#FFFFFF" }]);
+    expect(c.pass).toBe(false);
+    expect(c.ratio).toBe(4.4);
+  });
+  it("큰 글자는 3.0 기준", () => expect(measureTextContrast([{ name: "x", fg: "#777777", bg: "#FFFFFF", large: true }])[0].pass).toBe(true));
+});
+describe("출시 판정", () => {
+  it("예시 8개 중 5개가 준비 완료", () => expect(items.filter((i) => judgeReleaseReady(i).ready)).toHaveLength(5));
+  it("권리 근거가 없으면 준비 완료가 아니다", () => {
+    const j = judgeReleaseReady(folio);
+    expect(j.ready).toBe(false);
+    expect(j.lights).toEqual({ rights: "bad", check: "ok", version: "ok" });
+  });
+  it("확인하지 않은 화면·데모·자산 없음·대비 안 잼은 모두 막는다", () => {
+    expect(judgeReleaseReady({ ...shop, screens: { ...shop.screens, mobile: "unchecked" } }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, demo: "unchecked" }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, demo: "failed" }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, assets: [] }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, contrast: [] }).ready).toBe(false);
+    expect(judgeReleaseReady({ ...shop, brokenLinks: 1 }).ready).toBe(false);
+  });
+});
+describe("판매", () => {
+  it("15줄에서 겹친 주문을 빼면 13건", () => {
+    expect(sales).toHaveLength(15);
+    expect(aggregateSalesByItem(sales, "2026-12")).toEqual({ total: 13, byItem: { "small-shop-landing": 9, "afternoon-portfolio": 4 } });
+  });
+  it("환불 줄이 나중에 와도 그 주문을 뺀다", () => expect(aggregateSalesByItem([sales[0], { ...sales[0], refunded: true }]).total).toBe(0));
+  it("다른 달은 세지 않는다", () => expect(aggregateSalesByItem(sales, "2026-11").total).toBe(0));
+});
+describe("문의", () => {
+  it("대기 3건을 오래된 순으로", () => expect(remindPendingInquiries(inquiries, SAMPLE_TODAY).map((q) => q.days)).toEqual([5, 4, 4]));
+  it("당일 문의는 아직 알리지 않는다", () => expect(remindPendingInquiries([{ ...inquiries[0], receivedAt: SAMPLE_TODAY }], SAMPLE_TODAY)[0].due).toBe(false));
+});
