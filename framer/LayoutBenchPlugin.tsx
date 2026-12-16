@@ -1,4 +1,4 @@
-// 판짜기공방 플러그인 (LAYOUT BENCH) v1
+// 판짜기공방 플러그인 (LAYOUT BENCH) v1.0
 // 가게 번호를 적고 종류를 고르면 끝. 나머지는 가게 설정 화면에서 바꾸고, 바꾸면 홈페이지를 다시 게시하지 않아도 반영된다.
 import { useEffect, useRef, useState } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
@@ -39,7 +39,7 @@ export default function LayoutBenchPlugin(props) {
     }, [])
     useEffect(() => setHeight(0), [id, kind])
 
-    const pinned = float && button && !onCanvas
+    const pinned = float && button
     const box = pinned
         ? { position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom))", zIndex: 50, maxWidth: 420, marginInline: "auto" }
         : { ...style, position: "relative", width: "100%" }
@@ -47,6 +47,14 @@ export default function LayoutBenchPlugin(props) {
         return (
             <div style={{ ...style, width: "100%", boxSizing: "border-box", padding: 20, border: "1px dashed #8A8F80", borderRadius: 12, background: "#fff", color: "#24281C", font: "500 15px/1.5 sans-serif" }}>
                 오른쪽 칸에 가게 번호 10자리를 넣어 주세요. 번호는 가게 설정 화면 위에 있어요.
+            </div>
+        )
+    // 편집 화면에서는 움직이지 않는 자리 그림만 보여 준다. 실제 모양은 미리보기와 게시한 화면에서 나온다.
+    if (onCanvas)
+        return (
+            <div style={{ ...style, width: "100%", height: button ? 56 : START[kind], boxSizing: "border-box", display: "grid", placeItems: "center", alignContent: "center", gap: 4, padding: 12, borderRadius: 14, textAlign: "center", background: button ? (ownColor ? color : kind === "kakao-chat" ? "#FEE500" : kind === "naver-booking" ? "#03A94D" : "#24281C") : "#E6EADC", color: button ? (ownColor ? textColor : kind === "kakao-chat" ? "#191600" : "#FFFFFF") : "#24281C", font: "700 17px/1.4 sans-serif" }}>
+                {NAMES[KINDS.indexOf(kind)]}
+                {!button && <span style={{ fontSize: 14, fontWeight: 400 }}>미리보기를 누르면 실제 모양이 보여요</span>}
             </div>
         )
     const q = ownColor ? `?c=${hex(color)}&t=${hex(textColor)}` : ""
@@ -58,7 +66,7 @@ export default function LayoutBenchPlugin(props) {
                 title={NAMES[KINDS.indexOf(kind)]}
                 loading={kind === "map" || kind === "intro-video" ? "lazy" : "eager"}
                 allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                style={{ display: "block", width: "100%", height: height || START[kind], border: 0, background: "transparent", colorScheme: "light", pointerEvents: onCanvas ? "none" : "auto" }}
+                style={{ display: "block", width: "100%", height: height || START[kind], border: 0, background: "transparent", colorScheme: "light" }}
             />
         </div>
     )
