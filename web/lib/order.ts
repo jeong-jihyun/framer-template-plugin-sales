@@ -7,7 +7,7 @@ export const FIELDS = ["카페·음식점", "포트폴리오", "SaaS·앱 소개
 export const PAGES = ["첫 화면", "소개", "메뉴·상품", "주문·장바구니", "작품·사례", "요금", "예약", "오시는 길", "글 목록", "자주 묻는 질문", "문의"] as const;
 export const MOODS = ["밝고 깔끔하게", "차분하게", "활기차게", "알아서 해 주세요"] as const;
 export const KINDS = ["홈페이지", "기능 하나"] as const;
-export type Needs = { kind: (typeof KINDS)[number]; field: string; like: string; goal: string; pages: string[]; must: string[]; mood: string; due: string };
+export type Needs = { kind: (typeof KINDS)[number]; field: string; like: string; goal: string; pages: string[]; must: string[]; mood: string; due: string; plugins?: { picked: { slug: string; name: string; price: number }[]; total: number; monthly: number; pack: string } };
 export type NeedsText = { title: string; goal: string; must: string; email: string; agree: boolean };
 
 const len = (s: string) => [...s.trim()].length;
@@ -30,7 +30,7 @@ export function buildChecks(n: Needs): Check[] {
   const common = n.kind === "홈페이지" ? ["폰과 PC에서 글자나 그림이 잘리지 않아요", "모든 버튼과 링크가 알맞은 곳으로 가요", "가게 이름과 정보가 맞아요"] : ["폰과 PC에서 모두 눌러 쓸 수 있어요", "잘못 적으면 무엇을 고칠지 알려 줘요"];
   // 업종 기준을 손님 요구 뒤에 더한다. 판매자가 견적을 보낼 때 고칠 수 있다.
   const trade = n.kind === "홈페이지" ? playOf(n.field).must : [];
-  return [...new Set([...n.pages.map((p) => `'${p}' 화면이 있어요`), ...n.must, ...trade, ...common])].slice(0, 30).map((text) => ({ text, state: "", note: "" }));
+  return [...new Set([...n.pages.map((p) => `'${p}' 화면이 있어요`), ...n.must, ...(n.plugins?.picked ?? []).map((p) => `'${p.name}' 플러그인을 켜고 눌러 볼 수 있어요`), ...trade, ...common])].slice(0, 30).map((text) => ({ text, state: "", note: "" }));
 }
 
 export type QuoteText = { amount: string; deposit: string; due: string; revisions: string; payNote: string; checks: string };
@@ -65,7 +65,7 @@ export function buildBrief(o: { title: string; needs: Needs; checks: Check[]; du
 - 업종: ${clean(n.field)}
 - 하고 싶은 일: ${clean(n.goal)}
 - 필요한 화면: ${n.pages.map(clean).join(", ") || "따로 고르지 않음"}
-- 꼭 있어야 하는 것: ${n.must.map(clean).join(" / ") || "따로 적지 않음"}
+- 꼭 있어야 하는 것: ${n.must.map(clean).join(" / ") || "따로 적지 않음"}${n.plugins ? `\n- 달 플러그인: ${n.plugins.picked.map((p) => clean(p.name)).join(", ")}` : ""}
 - 분위기: ${clean(n.mood)}${n.like ? `\n- 마음에 든 견본: ${clean(n.like)}` : ""}
 ${fixes.map((c) => `- 고칠 것: ${clean(c.text)} → ${clean(c.note)}`).join("\n")}
 </손님자료>
@@ -78,7 +78,12 @@ ${PROCESS}
 ## 통과 기준 (모두 만족해야 끝난 것)
 ${o.checks.map((c, i) => `${i + 1}. ${clean(c.text)}${c.state === "ok" ? " (통과함, 그대로 둘 것)" : ""}`).join("\n")}
 
-## 지킬 것
+${n.plugins ? `## 플러그인 다는 법
+- 직접 만들지 마라. Framer 부품 '판짜기공방 플러그인'(LayoutBenchPlugin.tsx)을 놓고 종류와 가게 번호를 고른다. 가게 번호는 판매자에게 물어본다.
+- 열쇠나 비밀번호는 묻지도 적지도 마라. 가게 주인이 설정 화면에 직접 넣는다.
+- 알림톡, 팩스, 배송 조회는 놓을 것이 없다.
+
+` : ""}## 지킬 것
 - 데스크톱 1200, 태블릿 810, 폰 390 세 폭을 모두 만든다. 본문 글자 대비는 4.5 이상.
 - 글꼴·사진·아이콘은 상업용과 재배포가 허용된 것만 쓰고, 이름과 출처를 목록으로 남긴다.
 - 실제 전화번호·주소·사람 이름·얼굴 사진·상표를 넣지 않는다. 모르는 정보는 지어내지 말고 "여기에 주소"처럼 빈자리로 둔다.

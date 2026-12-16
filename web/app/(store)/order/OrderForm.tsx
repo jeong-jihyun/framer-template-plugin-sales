@@ -2,11 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Field, Picks } from "@/components/forms";
-import { FIELDS, KINDS, MOODS, needsErrors, PAGES, type Needs, type NeedsText } from "@/lib/order";
+import { FIELDS, KINDS, MOODS, needsErrors, PAGES, won, type Needs, type NeedsText } from "@/lib/order";
+import Link from "next/link";
+import { billOf, openPack, type Catalog } from "@/lib/plugins";
 import { playOf } from "@/lib/playbook";
 import { sendOrder } from "./actions";
 
-export function OrderForm({ likes, days, first }: { likes: string[]; days: number; first: { like: string; kind: Needs["kind"]; field: string } }) {
+export function OrderForm({ catalog, picked, likes, days, first }: { catalog: Catalog; picked: string[]; likes: string[]; days: number; first: { like: string; kind: Needs["kind"]; field: string } }) {
   const router = useRouter();
   const [kind, setKind] = useState<Needs["kind"]>(first.kind);
   const [field, setField] = useState(first.field || FIELDS[0]);
@@ -19,6 +21,8 @@ export function OrderForm({ likes, days, first }: { likes: string[]; days: numbe
   const [errs, setErrs] = useState<Partial<Record<keyof NeedsText, string>>>({});
   const [err, setErr] = useState("");
   const [busy, start] = useTransition();
+  const [plug, setPlug] = useState(picked);
+  const bill = billOf(plug, catalog), pack = catalog.packages.find((k) => k.field === field && openPack(k, catalog.plugins)), packOn = !!pack && pack.plugins.every((x) => plug.includes(x));
   const play = playOf(field);
   const set = (p: Partial<NeedsText>) => { setV({ ...v, ...p }); setErrs({}); setErr(""); };
   const bind = (k: "title" | "goal" | "must" | "email") => ({ id: k, value: v[k], "aria-invalid": !!errs[k], "aria-describedby": `${k}-err`, onChange: (e: { target: { value: string } }) => set({ [k]: e.target.value }) });
@@ -29,7 +33,7 @@ export function OrderForm({ likes, days, first }: { likes: string[]; days: numbe
       setErrs(bad);
       if (Object.keys(bad).length) return document.getElementById(Object.keys(bad)[0])?.focus();
       start(async () => {
-        try { const r = await sendOrder({ ...v, kind, field, like, pages: kind === "홈페이지" ? pages : [], mood, due, website: web }); if (r.ok) router.push(`/order/${r.token}?new=1`); else setErr(r.message); }
+        try { const r = await sendOrder({ ...v, plugins: plug, kind, field, like, pages: kind === "홈페이지" ? pages : [], mood, due, website: web }); if (r.ok) router.push(`/order/${r.token}?new=1`); else setErr(r.message); }
         catch { setErr("인터넷 연결이 끊겼어요. 적은 내용은 그대로 있으니 연결되면 다시 눌러 주세요"); }
       });
     }}>
@@ -41,6 +45,10 @@ export function OrderForm({ likes, days, first }: { likes: string[]; days: numbe
       <Field id="goal" label="무엇을 하고 싶은가요" err={errs.goal}><textarea rows={3} placeholder={play.placeholder} {...bind("goal")} /></Field>
       {kind === "홈페이지" && <fieldset><legend>필요한 화면</legend>{PAGES.map((p) => <label key={p} className="tick"><input type="checkbox" checked={pages.includes(p)} onChange={(e) => setPages(e.target.checked ? PAGES.filter((x) => x === p || pages.includes(x)) : pages.filter((x) => x !== p))} />{p}</label>)}</fieldset>}
       {kind === "홈페이지" && <details className="trade"><summary>{field}에 기본으로 넣어 드리는 것 {play.must.length}가지</summary><ul>{play.must.map((m) => <li key={m}>{m}</li>)}</ul></details>}
+      {catalog.plugins.length > 0 && <div className="field"><fieldset><legend>달고 싶은 플러그인 (없으면 넘어가기)</legend>{[...catalog.plugins].sort((a, b) => Number(b.fields.includes(field)) - Number(a.fields.includes(field))).map((p) => <label key={p.slug} className="tick"><input type="checkbox" checked={plug.includes(p.slug)} onChange={() => setPlug(plug.includes(p.slug) ? plug.filter((x) => x !== p.slug) : [...plug, p.slug])} /><span>{p.name}<br /><span className="meta">{p.price ? won(p.price) : "무료"}</span></span></label>)}</fieldset>
+        {pack && !packOn && <button type="button" className="btn quiet" onClick={() => setPlug([...new Set([...plug, ...pack.plugins])])}>{field} 추천 묶음 {pack.plugins.length}개 모두 고르기</button>}
+        {plug.length > 0 && <div className="hintbox" aria-live="polite"><p className="pair"><b>플러그인 {bill.picked.length}개</b><b>{won(bill.total)}</b></p>{bill.total < bill.sum && <p>{bill.pack} 묶음으로 {won(bill.sum - bill.total)} 덜 내요.</p>}{bill.monthly > 0 && <p>서버 관리비는 달마다 {won(bill.monthly)}이에요.</p>}<p className="meta">예정가예요. 홈페이지 값과 함께 견적으로 확정해요.</p></div>}
+        <Link className="text-link" href="/plugins" target="_blank">플러그인 설명 보기</Link></div>}
       <Field id="must" label="꼭 있어야 하는 것 (한 줄에 하나씩)" hint="여기 적은 것은 다 만든 뒤 직접 눌러 보고 통과시키는 시험 항목이 돼요." err={errs.must}><textarea rows={4} placeholder={"메뉴 사진을 크게 보여 주기\n여는 시간을 첫 화면에 넣기"} {...bind("must")} /></Field>
       <Picks legend="분위기" name="mood" options={MOODS} value={mood} onChange={setMood} />
       <div className="two">

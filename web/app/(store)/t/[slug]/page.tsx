@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { PackCard } from "@/components/PluginPack";
 import { Preview } from "@/components/Preview";
 import { PageHead } from "@/components/ui";
+import { publicCatalog } from "@/lib/catalog";
 import { SHOWCASE } from "@/lib/showcase";
 import { coverUrl, priceOf, storeItems } from "@/lib/store";
 
@@ -25,6 +27,7 @@ const Has = ({ list }: { list: string[] }) => <ul className="has">{list.map((h) 
 export default async function Page({ params }: P) {
   const { sample, item } = await find((await params).slug);
   const back = { href: "/#items", label: "상품 모두 보기" };
+  const c = sample?.kind === "템플릿" ? await publicCatalog() : null, pack = c?.packages.find((k) => k.field === sample?.field);
   if (sample) return (
     <>
       <PageHead title={sample.name} back={back}><p className="store-lead">{sample.summary}</p></PageHead>
@@ -33,6 +36,7 @@ export default async function Page({ params }: P) {
         <div className="stack">
           <section className="card lime buy"><p className="price"><span>예정가</span><b>{sample.price}</b></p><p>아직 살 수 없는 견본이에요. 비슷하게 만들어 달라고 의뢰하실 수 있어요.</p><Link className="btn" href={`/order?like=${sample.slug}`}>이런 것으로 만들어 주세요</Link></section>
           <section className="card"><h2>이런 상품이에요</h2><p className="gap">{sample.detail}</p><Has list={sample.has} />{sample.note && <p className="hintbox gap">{sample.note}</p>}</section>
+          {c && pack && <PackCard pack={pack} plugins={c.plugins} title="추천 풀 패키지" after={`템플릿 값(예정가 ${sample.price})은 따로예요. 결제 수수료처럼 업체에 내는 돈도 들어 있지 않아요.`} />}
         </div>
       </div>
     </>
