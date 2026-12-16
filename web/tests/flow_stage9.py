@@ -38,15 +38,17 @@ with sync_playwright() as pw:
     B_("초코칩 쿠키 한 개 빼기").click(); ok(B_("9,700원 주문하러 가기").is_visible(), "개수 바꾸면 합계가 바뀐다"); B_("초코칩 쿠키 빼기").click(); ok(B_("6,700원 주문하러 가기").is_visible(), "빼기"); p.reload(); B_("6,700원 장바구니 보기").click(); ok(True, "새로고침해도 담은 것이 남는다")
     B_("6,700원 주문하러 가기").click(); B_("6,700원 결제하기").click(); ok(p.get_by_text("부를 이름을 적어 주세요").is_visible(), "이름이 없으면 막는다"); shot("form")
     p.get_by_text("가게에서 결제").click(); p.get_by_label("부를 이름").fill("지현"); p.get_by_label("요청 사항").fill("빨대는 빼 주세요"); B_("6,700원 주문하기").click(); p.get_by_text("주문을 받았어요").wait_for(); shot("done"); t = p.locator("dialog[open]").inner_text(); ok("돈은 가게에서" in t and "빨대는 빼 주세요" in t and "전달되지 않아요" in t, "가게에서 결제로 끝까지")
-    B_("새로 주문하기").click(); B_("지난번 그대로 주문하기").click(); ok(B_("6,700원 주문하러 가기").is_visible(), "지난번 그대로 다시 주문")
+    B_("새로 주문하기").click(); ok(B_("내 주문 내역 보기").is_visible(), "새로 주문하기를 눌러도 내역 단추가 남는다"); shot("history0")
+    p.evaluate("sessionStorage.clear()"); p.reload(); B_("내 주문 내역 1건").click(); shot("list"); ok("모퉁이 라테 1개" in p.locator("dialog[open]").inner_text(), "탭을 닫았다 열어도 주문 내역이 남는다"); p.locator(".hist button").click(); ok("빨대는 빼 주세요" in p.locator("dialog[open]").inner_text(), "내역을 누르면 주문 내용"); B_("이전으로").click(); B_("닫기").click(); B_("지난번 그대로 주문하기").click(); ok(B_("6,700원 주문하러 가기").is_visible(), "지난번 그대로 다시 주문")
     if OFF:
         start("ok"); B_("12,700원 결제하기").click(); p.get_by_text("여기서 결제 회사의 결제창이 열려요").wait_for(); shot("window"); B_("결제했다고 치고 계속 보기").click(); p.get_by_text("주문을 받았어요").wait_for(); ok("결제도 끝났어요" not in p.locator("dialog[open]").inner_text(), "열쇠가 없어도 완료 화면까지, 결제했다고 적지 않는다")
     else:
-        n = confirms(); start("ok"); B_("12,700원 결제하기").click(); p.get_by_text("결제도 끝났어요").wait_for(); ok(confirms() == n + 1 and "paymentKey" not in p.url, "카드 결제 승인 한 번"); p.reload(); B_("번 주문 보기").click(); p.get_by_text("결제도 끝났어요").wait_for(); ok(confirms() == n + 1, "새로고침해도 다시 승인하지 않는다")
+        n = confirms(); start("ok"); B_("12,700원 결제하기").click(); p.get_by_text("결제도 끝났어요").wait_for(); ok(confirms() == n + 1 and "paymentKey" not in p.url, "카드 결제 승인 한 번"); p.reload(); B_("내 주문 내역 1건").click(); p.locator(".hist button").click(); p.get_by_text("결제도 끝났어요").wait_for(); ok(confirms() == n + 1, "새로고침해도 다시 승인하지 않는다")
         start("cancel"); B_("12,700원 결제하기").click(); p.get_by_text("결제를 그만뒀어요").wait_for(); ok(p.get_by_label("부를 이름").input_value() == "지현", "그만두면 주문서가 그대로")
         start("fail"); B_("12,700원 결제하기").click(); p.get_by_text("카드 정보를 확인해 주세요").wait_for(); ok(p.get_by_label("부를 이름").input_value() == "지현", "카드 실패도 주문서가 그대로")
         n = confirms(); start("cheap"); B_("12,700원 결제하기").click(); p.get_by_text("주문 내용이 결제 도중 바뀌어").wait_for(); ok(confirms() == n, "금액을 100원으로 바꾸면 승인하지 않는다")
         start("reject"); B_("12,700원 결제하기").click(); p.get_by_text("한도를 초과했습니다").wait_for(); start("down"); B_("12,700원 결제하기").click(); B_("다시 확인하기").click(); p.get_by_text("결제도 끝났어요").wait_for(); ok(True, "카드사 거절과 연결 끊김")
+    start("ok", "둘째"); p.get_by_text("가게에서 결제").click(); B_("12,700원 주문하기").click(); p.get_by_text("주문을 받았어요").wait_for(); B_("이전으로").click(); B_("내역 모두 지우기").click(); ok(p.get_by_text("아직 주문한 내역이 없어요").is_visible(), "내역 지우기"); B_("새로 주문하기").click(); ok(B_("내 주문 내역 보기").count() == 0, "지우면 단추도 사라진다")
     for w, h in ((320, 640), (390, 844), (768, 900), (890, 900), (1280, 800)):
         q = new(w, h)
         for u in ("/demo/order", "/demo/cafe"):
