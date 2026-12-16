@@ -3,9 +3,20 @@ import { createServer } from "node:http";
 const real = globalThis.fetch, pays = new Map(), log = [];
 globalThis.fetch = async (u, o) => {
   const url = String(u);
+  if (url.startsWith("https://api.solapi.com/")) {
+    const path = url.slice(23), J = (d, s = 200) => Response.json(d, { status: s }), auth = /^HMAC-SHA256 apiKey=(\w+), date=(\S+), salt=(\w+), signature=(\w+)$/.exec(o.headers.authorization);
+    const { createHmac } = await import("node:crypto");
+    if (!auth || auth[1] !== "NCSOK" || createHmac("sha256", "goodsecret").update(auth[2] + auth[3]).digest("hex") !== auth[4]) return J({ errorCode: "SignatureDoesNotMatch", errorMessage: "서명이 맞지 않습니다" }, 403);
+    if (path === "cash/v1/balance") return J({ balance: 5000, point: 20 });
+    const b = JSON.parse(o.body); log.push({ path, ...b });
+    if (path === "storage/v1/files") return J({ fileId: "ST01FX" });
+    return b.messages[0].to === "01099999999" ? J({ failedMessageList: [{ statusMessage: "발신번호 미등록" }], groupInfo: {} }) : J({ failedMessageList: [], groupInfo: { count: { total: 1 } } });
+  }
+  if (url.startsWith("https://info.sweettracker.co.kr/")) { const q = new URL(url).searchParams; if (q.get("t_key") !== "trackok") return Response.json({ status: false, msg: "유효하지 않은 키" }, { status: 400 }); return Response.json(url.includes("companylist") ? { Company: [{ Code: "04", Name: "CJ대한통운" }] } : { level: 4, completeYN: "N", trackingDetails: [{ timeString: "2026-12-17 07:10", where: "성남", kind: "집화" }, { timeString: "2026-12-17 10:20", where: "옥천", kind: "간선상차" }] }); }
   if (url.startsWith("https://api.tosspayments.com/v1/payments/")) {
     const path = url.split("/payments/")[1], J = (d, s = 200) => Response.json(d, { status: s });
     if (o.headers.authorization !== `Basic ${Buffer.from("test_sk_fixture:").toString("base64")}`) return J({ code: "UNAUTHORIZED_KEY" }, 401);
+    if (path.endsWith("/cancel")) { const p = pays.get(path.split("/")[0]); log.push({ cancel: p.paymentKey }); p.status = "CANCELED"; return J(p); }
     if (path !== "confirm") { const p = pays.get(path); return p ? J(p) : J({ code: "NOT_FOUND_PAYMENT" }, 404); }
     const b = JSON.parse(o.body), p = pays.get(b.paymentKey); log.push(b);
     if (p.orderId !== b.orderId || p.totalAmount !== b.amount) return J({ code: "FORBIDDEN_REQUEST" }, 403);

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { Steps } from "@/components/Steps";
 import { Icon } from "@/components/icons";
+import { PickedPlugins } from "@/components/PickedPlugins";
 import { PageHead } from "@/components/ui";
 import { seoulDate } from "@/lib/data";
 import { buildBrief, buildChecks, sellerTurn, won } from "@/lib/order";
@@ -40,6 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
         <div className="stack">
           <section className="card"><h2>손님 요구사항</h2><dl><dt>메일</dt><dd>{o.email}</dd><dt>종류</dt><dd>{o.needs.field} · {o.needs.kind}</dd><dt>하고 싶은 일</dt><dd className="pre">{o.needs.goal}</dd>{o.needs.pages.length > 0 && <><dt>화면</dt><dd>{o.needs.pages.join(", ")}</dd></>}{o.needs.must.length > 0 && <><dt>꼭 필요한 것</dt><dd className="pre">{o.needs.must.join("\n")}</dd></>}<dt>분위기</dt><dd>{o.needs.mood}</dd>{o.needs.like && <><dt>견본</dt><dd>{o.needs.like}</dd></>}{o.needs.due && <><dt>필요한 날</dt><dd>{o.needs.due}</dd></>}<dt>의뢰한 날</dt><dd>{seoulDate(o.createdAt)}</dd>{o.quoteNo > 0 && <><dt>금액</dt><dd>{won(o.amount!)} (착수금 {won(o.deposit!)})</dd><dt>수정</dt><dd>{o.round}번 씀 · 무료 {o.revisions}번</dd></>}</dl></section>
+          {o.needs.plugins && <PickedPlugins p={o.needs.plugins} seller />}
           {o.checks.length > 0 && o.status !== "견적" && <section className="card"><h2>시험 결과</h2><ul className="has">{o.checks.map((c) => <li key={c.text}><Icon name={c.state === "ok" ? "ok" : c.state === "fix" ? "bad" : "todo"} size={20} /><span>{c.text}{c.note && <span className="left"> · {c.note}</span>}</span></li>)}</ul></section>}
           <section className="card"><h2>손님 전용 주소</h2><p className="code-link gap">{link}</p><div className="card-actions"><CopyButton text={link} label="주소 복사" /><a className="link linkish" href={`/order/${o.token}`} target="_blank" rel="noopener">손님 화면 보기</a></div></section>
           {!["인수", "완료", "취소"].includes(o.status) && <Act id={o.id} what="cancel" quiet label="의뢰 취소" ask="손님 화면에 취소로 보이고 되돌릴 수 없어요. 받은 돈이 있으면 따로 돌려드려야 해요." />}

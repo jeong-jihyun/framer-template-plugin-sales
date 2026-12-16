@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/icons";
 import { Steps } from "@/components/Steps";
+import { PickedPlugins } from "@/components/PickedPlugins";
 import { PageHead } from "@/components/ui";
 import { won, type Check, type Needs, type Status } from "@/lib/order";
 import { seoulDate } from "@/lib/data";
@@ -41,6 +42,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </section>
         <div className="stack">
           {o.status !== "시험" && o.checks.length > 0 && <section className="card"><h2>시험 항목 {o.checks.length}개</h2><ul className="has">{o.checks.map((c) => <li key={c.text}><Icon name={c.state === "ok" ? "ok" : "todo"} size={20} /><span>{c.text}{c.note && <span className="meta"> · 고칠 것: {c.note}</span>}</span></li>)}</ul></section>}
+          {o.needs.plugins && <PickedPlugins p={o.needs.plugins} />}
           <section className="card"><h2>의뢰한 내용</h2><dl><dt>하고 싶은 일</dt><dd className="pre">{o.needs.goal}</dd>{o.needs.pages.length > 0 && <><dt>화면</dt><dd>{o.needs.pages.join(", ")}</dd></>}{o.needs.must.length > 0 && <><dt>꼭 필요한 것</dt><dd className="pre">{o.needs.must.join("\n")}</dd></>}<dt>분위기</dt><dd>{o.needs.mood}</dd><dt>의뢰한 날</dt><dd>{seoulDate(o.created_at)}</dd>{o.agreed_at && <><dt>견적 동의</dt><dd>{seoulDate(o.agreed_at)}</dd></>}{o.accepted_at && <><dt>인수한 날</dt><dd>{seoulDate(o.accepted_at)}</dd></>}</dl></section>
         </div>
       </div>
