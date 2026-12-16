@@ -18,8 +18,9 @@ export type Item = {
   assets: Asset[]; screens: Record<ScreenKey, ScreenState>; contrast: ContrastSample[];
   brokenLinks: number | null; demo: DemoState; demoUrl: string; scan: Scan | null; confirm: DemoConfirm; versions: Version[]; shelf: Shelf;
 };
-export type Shelf = { published: boolean; summary: string; detail: string; buyUrl: string; coverPath: string | null };
-export const NO_SHELF: Shelf = { published: false, summary: "", detail: "", buyUrl: "", coverPath: null };
+/** slug는 처음부터 있던 견본 화면(/demo/<slug>)의 이름. 새로 등록한 템플릿에는 없다. sample은 팔기 전에 구경만 시키는 상태. */
+export type Shelf = { published: boolean; sample: boolean; slug: string | null; field: string; has: string[]; note: string; summary: string; detail: string; buyUrl: string; coverPath: string | null };
+export const NO_SHELF: Shelf = { published: false, sample: false, slug: null, field: "", has: [], note: "", summary: "", detail: "", buyUrl: "", coverPath: null };
 export type Sale = { orderNo: string; itemId: string; date: string; refunded: boolean };
 export type Inquiry = {
   id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean; about?: string; topic?: string; email?: string; deleteOn?: string;

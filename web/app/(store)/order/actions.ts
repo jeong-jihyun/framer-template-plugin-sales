@@ -4,8 +4,7 @@ import type { Result } from "@/app/actions";
 import { FIELDS, KINDS, lines, MOODS, needsErrors, PAGES, type Check, type Needs, type NeedsText } from "@/lib/order";
 import { publicCatalog } from "@/lib/catalog";
 import { billOf } from "@/lib/plugins";
-import { SHOWCASE } from "@/lib/showcase";
-import { anon } from "@/lib/store";
+import { anon, storeSamples } from "@/lib/store";
 
 const FAIL = { ok: false as const, message: "보내지 못했어요. 잠시 후 다시 눌러 주세요" };
 const MOVED = { ok: false as const, message: "그 사이 내용이 바뀌었어요. 화면을 새로 열어 확인해 주세요" };
@@ -18,7 +17,7 @@ export async function sendOrder(i: NeedsText & { kind: string; field: string; li
   if (bad) return { ok: false, message: bad };
   const pick = <T extends string>(list: readonly T[], v: unknown) => list.find((x) => x === v) ?? list[0];
   const needs: Needs = {
-    kind: pick(KINDS, i.kind), field: pick(FIELDS, i.field), mood: pick(MOODS, i.mood), like: SHOWCASE.find((s) => s.name === i.like)?.name ?? "",
+    kind: pick(KINDS, i.kind), field: pick(FIELDS, i.field), mood: pick(MOODS, i.mood), like: i.like ? ((await storeSamples())?.find((s) => s.name === i.like)?.name ?? "") : "",
     goal: t.goal.trim(), must: lines(t.must), pages: Array.isArray(i.pages) ? PAGES.filter((p) => i.pages.includes(p)) : [], due: /^\d{4}-\d{2}-\d{2}$/.test(String(i.due)) ? String(i.due) : "",
   };
   // 금액은 화면이 보낸 것을 쓰지 않고 지금 등록된 값으로 다시 계산해 사본을 남긴다.

@@ -4,26 +4,26 @@ import { useState } from "react";
 import { LightCell } from "@/components/ui";
 import type { Light } from "@/lib/core";
 
-export type Row = { id: string; name: string; kind: string; paid: boolean; ready: boolean; assets: number; lights: { rights: Light; check: Light; version: Light } };
-const FILTERS: [string, (r: Row) => boolean][] = [
-  ["전체", () => true], ["템플릿", (r) => r.kind === "템플릿"], ["플러그인", (r) => r.kind === "플러그인"], ["준비 안 됨", (r) => !r.ready],
-];
+export type Row = { id: string; name: string; about: string; cover: string | null; place: "판매 중" | "견본으로 보임" | "상점에 안 보임"; ready: boolean; assets: number; lights: { rights: Light; check: Light; version: Light } };
+const FILTERS: [string, (r: Row) => boolean][] = [["전체", () => true], ["상점에 보임", (r) => r.place !== "상점에 안 보임"], ["준비 안 됨", (r) => !r.ready]];
 
 export function ItemList({ rows }: { rows: Row[] }) {
   const [f, setF] = useState(0);
   const shown = rows.filter(FILTERS[f][1]);
   return (
     <>
-      <div className="filters" role="group" aria-label="상품 골라 보기">
+      <div className="filters" role="group" aria-label="템플릿 골라 보기">
         {FILTERS.map(([name, fn], i) => <button key={name} aria-pressed={f === i} onClick={() => setF(i)}>{name} {rows.filter(fn).length}</button>)}
       </div>
-      {!shown.length && <p className="meta">여기에 해당하는 상품이 없어요.</p>}
+      {!shown.length && <p className="meta">여기에 해당하는 템플릿이 없어요.</p>}
       <ul className="item-grid">
         {shown.map((r) => (
           <li key={r.id}>
             <Link href={`/admin/items/${r.id}`} className="card item-card">
+              {r.cover && <img className="item-cover" src={r.cover} alt="" width={1280} height={800} loading="lazy" />}
               <b>{r.name}</b>
-              <span className="meta">{r.kind} · {r.paid ? "유료" : "무료"} · {r.ready ? "준비 완료" : "출시 준비 안 됨"}</span>
+              <span className="meta">{r.about}</span>
+              <span><em className={`chip ${r.place === "판매 중" ? "done" : r.place === "견본으로 보임" ? "info" : ""}`}>{r.place}</em></span>
               <span className="lights"><span><LightCell v={r.lights.rights} />권리</span><span><LightCell v={r.lights.check} />점검</span><span><LightCell v={r.lights.version} />버전</span></span>
             </Link>
           </li>

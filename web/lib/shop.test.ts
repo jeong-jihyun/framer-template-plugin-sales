@@ -4,7 +4,7 @@ import { BASIC, bookingLink, channelId, faxHtml, inputErrors, message, MODULES, 
 const set = { products: "축하화환 | 89,000원 | 3단\n꽃다발 | 45000", way: "가게 배달", ribbon: "받기" };
 const form = { items: [{ id: "축하화환#89000", n: 2 }], who: "김예시", phone: "010-0000-0000", when: "2026-12-20T15:00", to: "행복 예식장 2층", toPhone: "", addr: "서울시 예시구 1", from: "예시회사", ribbon: "결혼을 축하합니다", memo: "", agree: true };
 describe("가맹점 개통", () => {
-  it("등록된 플러그인마다 설정 빈칸이 있다", () => { expect(MODULES.map((m) => m.slug).sort()).toEqual(seed.plugins.map((p) => p.slug).sort()); });
+  it("등록된 플러그인마다 설정 빈칸이 있다", () => { expect(MODULES.map((m) => m.slug).sort()).toEqual(seed.plugins.filter((p) => p.state === "바로 개통").map((p) => p.slug).sort()); });
   it("주소 읽기", () => {
     expect(youtubeId("https://youtu.be/dQw4w9WgXcQ?t=3")).toBe("dQw4w9WgXcQ"); expect(youtubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&x=1")).toBe("dQw4w9WgXcQ"); expect(youtubeId("https://evil.com/watch?v=dQw4w9WgXcQ")).toBeNull();
     expect(channelId("http://pf.kakao.com/_abCD/chat")).toBe("_abCD"); expect(channelId("https://evil.com/_abCD")).toBeNull(); expect(channelId("javascript:alert(1)")).toBeNull();

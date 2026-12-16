@@ -4,9 +4,9 @@ import { PLAYBOOK } from "./playbook";
 import { billOf, openPack, pluginErrors, rowsOf, toWon, type Catalog } from "./plugins";
 const c = seed as Catalog;
 describe("플러그인", () => {
-  it("등록 자료 8개: 유료 4, 무료 4, 빈칸 없음", () => {
-    expect(c.plugins.filter((p) => p.price).length).toBe(4); expect(c.plugins.filter((p) => !p.price).length).toBe(4);
-    for (const p of c.plugins) { expect(p.does.length && p.todo.length && p.vendor_cost).toBeTruthy(); expect(p.price > 0).toBe(p.monthly > 0); }
+  it("등록 자료 10개: 유료 6, 무료 4, 빈칸 없음", () => {
+    expect(c.plugins.filter((p) => p.price).length).toBe(6); expect(c.plugins.filter((p) => !p.price).length).toBe(4);
+    for (const p of c.plugins) { expect(p.does.length && p.todo.length).toBeTruthy(); if (p.state === "바로 개통") { expect(p.vendor_cost).toBeTruthy(); expect(p.price > 0).toBe(p.monthly > 0); } else expect(p.demo).toBe(`/demo/${p.slug}`); }
     for (const k of c.packages) { expect(openPack(k, c.plugins)).not.toBeNull(); for (const s of k.plugins) expect(c.plugins.find((p) => p.slug === s)!.fields).toContain(k.field); }
     for (const f of new Set(c.plugins.flatMap((p) => p.fields))) expect(f === "꽃배달" || PLAYBOOK.some((p) => p.field === f)).toBe(true);
   });

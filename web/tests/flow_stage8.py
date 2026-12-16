@@ -9,7 +9,7 @@ with sync_playwright() as p:
     def page(w=698):
         c=b.new_context(viewport={"width":w,"height":812}); g=c.new_page(); g.set_default_timeout(9000); g.on("console",lambda m:errs.append(m.text) if m.type=="error" else None); return g
     a=page(); a.goto(U+"/admin/orders"); ok("로그인 전 설명", a.get_by_text("의뢰는 이렇게 진행돼요").is_visible())
-    a.goto(U+"/login"); a.fill("#email","s8@example.com"); a.click("button.btn"); a.fill("#code","123456"); a.wait_for_url(U+"/admin"); a.goto(U+"/admin/items"); a.fill("#name","상품"); a.click("form .btn:not(.quiet)"); a.locator(".item-card").wait_for()
+    a.goto(U+"/login"); a.fill("#email","s8@example.com"); a.click("button.btn"); a.fill("#code","123456"); a.wait_for_url(U+"/admin"); a.goto(U+"/admin/items"); a.locator(".item-card").first.wait_for()
     g=page(390); g.goto(U+"/order?like=cafe"); ok("견본 골라짐", g.input_value("#like")=="모퉁이 커피"); g.get_by_role("button",name="견적 요청하기").click(); ok("빈 칸 안내 4개", g.locator("form .err:not(:empty)").count()==4)
     g.fill("#title","바다 찻집"); g.fill("#goal","폰으로 자리를 예약받고 싶어요"); g.fill("#must","- 메뉴 사진을 크게\n여는 시간을 첫 화면에"); g.get_by_label("예약",exact=True).check(); g.fill("#email","guest@example.com"); g.check("#agree"); g.screenshot(path=D+"o1.png",full_page=True)
     g.get_by_role("button",name="견적 요청하기").click(); g.get_by_text("이 주소를 꼭 저장해 주세요").wait_for(); link=g.url.split("?")[0]; ok("손님 전용 주소",len(link.split("/")[-1])==32); g.screenshot(path=D+"o2.png",full_page=True)

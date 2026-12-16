@@ -60,7 +60,7 @@ export async function loadWorkspace(): Promise<Workspace> {
   const today = seoulDate(new Date());
   const [profile, items, sold, inquiries, store] = await Promise.all([
     sb.from("bench_profiles").select("sales_goal,retention_days").maybeSingle(),
-    sb.from("bench_items").select("id,name,kind,paid,price_text,pages,compat,license_text,screens,contrast,demo_url,scan,demo_confirm,published,summary,detail,buy_url,cover_path,bench_assets(id,name,kind,qty,license,evidence,file_name,commercial,redistribute,expires_at,created_at),bench_versions(id,number,released_on,changes,notice,noticed)").order("created_at"),
+    sb.from("bench_items").select("id,name,kind,paid,price_text,pages,compat,license_text,screens,contrast,demo_url,scan,demo_confirm,published,sample,slug,field,has,note,summary,detail,buy_url,cover_path,bench_assets(id,name,kind,qty,license,evidence,file_name,commercial,redistribute,expires_at,created_at),bench_versions(id,number,released_on,changes,notice,noticed)").order("created_at"),
     loadSold(today.slice(0, 7)),
     sb.from("bench_inquiries").select(INQ).eq("status", "대기"),
     sb.from("bench_store").select("user_id").maybeSingle(),
@@ -71,7 +71,7 @@ export async function loadWorkspace(): Promise<Workspace> {
     sample: false, today, goal: profile.data?.sales_goal ?? 20, retention: profile.data?.retention_days ?? 180, owner: !!store.data,
     items: must(items, "상품").map((r): Item => ({
       id: r.id, name: r.name, kind: r.kind, paid: r.paid, priceText: r.price_text, pages: r.pages ?? undefined, compat: r.compat, licenseText: r.license_text, screens: r.screens, contrast: r.contrast,
-      ...judgeDemo(r.scan, r.demo_confirm), demoUrl: r.demo_url, shelf: { published: r.published, summary: r.summary, detail: r.detail, buyUrl: r.buy_url, coverPath: r.cover_path }, scan: r.scan, confirm: r.demo_confirm,
+      ...judgeDemo(r.scan, r.demo_confirm), demoUrl: r.demo_url, shelf: { published: r.published, sample: r.sample, slug: r.slug, field: r.field, has: r.has, note: r.note, summary: r.summary, detail: r.detail, buyUrl: r.buy_url, coverPath: r.cover_path }, scan: r.scan, confirm: r.demo_confirm,
       assets: [...r.bench_assets].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).map((a): Asset => ({
         id: a.id, name: a.name, kind: a.kind, qty: a.qty, license: a.license, evidence: a.evidence, fileName: a.file_name ?? undefined,
         commercial: a.commercial, redistribute: a.redistribute, expiresAt: a.expires_at ?? undefined,

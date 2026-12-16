@@ -1,42 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { PackCard } from "@/components/PluginPack";
 import { Preview } from "@/components/Preview";
 import { PageHead } from "@/components/ui";
 import { publicCatalog } from "@/lib/catalog";
-import { SHOWCASE } from "@/lib/showcase";
-import { coverUrl, priceOf, storeItems } from "@/lib/store";
+import { coverUrl, keyOf, priceOf, samplePrice, shelfCover, storeItems, storeSamples } from "@/lib/store";
 
+/** 12단계에 플러그인으로 옮긴 옛 주소 */
+const MOVED: Record<string, string> = { booking: "booking", calculator: "calculator", order: "card-pay" };
 type P = { params: Promise<{ slug: string }> };
 async function find(slug: string) {
-  const sample = SHOWCASE.find((s) => s.slug === slug);
+  const [samples, items] = await Promise.all([storeSamples(), storeItems()]), sample = samples?.find((s) => keyOf(s) === slug || s.id === slug);
   if (sample) return { sample, item: null };
-  const items = await storeItems();
-  if (items === null) throw new Error("상품을 불러오지 못했습니다");
+  if (items === null || samples === null) throw new Error("상품을 불러오지 못했습니다");
   return { sample: null, item: items.find((i) => i.id === slug) ?? null };
 }
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { sample, item } = await find((await params).slug);
-  const x = sample ?? item, img = sample ? `/covers/${sample.slug}.webp` : coverUrl(item?.cover_path ?? null);
+  const x = sample ?? item, img = sample ? shelfCover(sample.slug, sample.cover_path) : coverUrl(item?.cover_path ?? null);
   return x ? { title: x.name, description: x.summary, openGraph: { title: x.name, description: x.summary, ...(img ? { images: [img] } : {}) } } : {};
 }
 const Has = ({ list }: { list: string[] }) => <ul className="has">{list.map((h) => <li key={h}><Icon name="ok" size={20} />{h}</li>)}</ul>;
 
 export default async function Page({ params }: P) {
-  const { sample, item } = await find((await params).slug);
+  const { slug } = await params;
+  if (MOVED[slug]) redirect(`/plugins/${MOVED[slug]}`);
+  const { sample, item } = await find(slug);
   const back = { href: "/#items", label: "상품 모두 보기" };
-  const c = sample?.kind === "템플릿" ? await publicCatalog() : null, pack = c?.packages.find((k) => k.field === sample?.field);
+  const c = sample ? await publicCatalog() : null, pack = c?.packages.find((k) => k.field === sample?.field), pic = sample && shelfCover(sample.slug, sample.cover_path);
   if (sample) return (
     <>
       <PageHead title={sample.name} back={back}><p className="store-lead">{sample.summary}</p></PageHead>
       <div className="product">
-        <Preview src={`/demo/${sample.slug}`} name={sample.name} />
+        {sample.slug ? <Preview src={`/demo/${sample.slug}`} name={sample.name} /> : <div className="preview">{pic && <img className="cover" src={pic} alt={`${sample.name} 화면`} />}{sample.demo_url && <a className="btn quiet" href={sample.demo_url} target="_blank" rel="noopener noreferrer">실제 화면 열어 보기<Icon name="out" size={18} /></a>}</div>}
         <div className="stack">
-          <section className="card lime buy"><p className="price"><span>예정가</span><b>{sample.price}</b></p><p>아직 살 수 없는 견본이에요. 비슷하게 만들어 달라고 의뢰하실 수 있어요.</p><Link className="btn" href={`/order?like=${sample.slug}`}>이런 것으로 만들어 주세요</Link></section>
-          <section className="card"><h2>이런 상품이에요</h2><p className="gap">{sample.detail}</p><Has list={sample.has} />{sample.note && <p className="hintbox gap">{sample.note}</p>}</section>
-          {c && pack && <PackCard pack={pack} plugins={c.plugins} title="추천 풀 패키지" after={`템플릿 값(예정가 ${sample.price})은 따로예요. 결제 수수료처럼 업체에 내는 돈도 들어 있지 않아요.`} />}
+          <section className="card lime buy"><p className="price"><span>예정가</span><b>{samplePrice(sample)}</b></p><p>아직 살 수 없는 견본이에요. 비슷하게 만들어 달라고 의뢰하실 수 있어요.</p><Link className="btn" href={`/order?like=${keyOf(sample)}`}>이런 것으로 만들어 주세요</Link></section>
+          <section className="card"><h2>이런 상품이에요</h2><p className="gap pre">{sample.detail}</p><Has list={sample.has} />{sample.note && <p className="hintbox gap">{sample.note}</p>}</section>
+          {c && pack && <PackCard pack={pack} plugins={c.plugins} title="추천 풀 패키지" after={`템플릿 값${sample.paid && sample.price_text ? `(예정가 ${sample.price_text})` : ""}은 따로예요. 결제 수수료처럼 업체에 내는 돈도 들어 있지 않아요.`} />}
         </div>
       </div>
     </>

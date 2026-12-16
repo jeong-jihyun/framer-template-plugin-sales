@@ -1,4 +1,6 @@
 "use server";
+import { FIELDS } from "@/lib/order";
+import { rowsOf } from "@/lib/plugins";
 import { revalidatePath } from "next/cache";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { cleanDemoUrl, scanDemo } from "@/lib/scan";
@@ -13,12 +15,12 @@ export type Result = { ok: true } | { ok: false; message: string };
 const LOGIN: Result = { ok: false, message: "로그인 시간이 지났어요. 다시 로그인해 주세요." };
 const FAIL: Result = { ok: false, message: "저장하지 못했어요. 잠시 후 다시 눌러 주세요." };
 
-export async function addItem(input: { name: string; kind: string; paid: boolean }): Promise<Result> {
+export async function addItem(input: { name: string; kind: string; paid: boolean; field: string }): Promise<Result> {
   if (!(await currentUser())) return LOGIN;
   const bad = itemNameError(String(input.name));
   if (bad) return { ok: false, message: bad };
   if (input.kind !== "템플릿" && input.kind !== "플러그인") return { ok: false, message: "종류를 골라 주세요" };
-  const { error } = await (await supabaseServer()).from("bench_items").insert({ name: String(input.name).trim(), kind: input.kind, paid: !!input.paid });
+  const { error } = await (await supabaseServer()).from("bench_items").insert({ name: String(input.name).trim(), kind: input.kind, paid: !!input.paid, field: FIELDS.find((f) => f === input.field) ?? "" });
   if (error) { console.error("addItem", error.message); return FAIL; }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -257,10 +259,10 @@ export async function setAnswered(id: string, on: boolean) { return changeRow("b
 export async function deleteInquiry(id: string) { return changeRow("bench_inquiries", id, null); }
 
 /** 상점 설명을 저장하고 걸거나 내린다. 출시 준비가 끝나지 않은 상품은 걸 수 없다. */
-export async function saveShelf(id: string, input: ShelfText & { publish: boolean; cover: string | "keep" | null }): Promise<Result> {
+export async function saveShelf(id: string, input: ShelfText & { publish: boolean; sample: boolean; field: string; cover: string | "keep" | null }): Promise<Result> {
   const user = await currentUser();
   if (!user) return LOGIN;
-  const t: ShelfText = { summary: String(input.summary), detail: String(input.detail), buyUrl: String(input.buyUrl) };
+  const t: ShelfText = { summary: String(input.summary), detail: String(input.detail), has: String(input.has), note: String(input.note), buyUrl: String(input.buyUrl) };
   const bad = Object.values(shelfErrors(t))[0];
   if (bad) return { ok: false, message: bad };
   if (input.cover && input.cover !== "keep" && !new RegExp(`^${user.id}/[0-9a-f-]{36}\\.(png|jpg|webp)$`).test(String(input.cover))) return FAIL;
@@ -272,7 +274,12 @@ export async function saveShelf(id: string, input: ShelfText & { publish: boolea
     if (!t.summary.trim()) return { ok: false, message: "한 줄 소개를 적어야 걸 수 있어요" };
     if (!judgeReleaseReady(item, ws.today).ready) return { ok: false, message: "권리와 점검을 모두 마쳐야 걸 수 있어요" };
   }
-  const r = await updateItem(id, { summary: t.summary.trim(), detail: t.detail.trim(), buy_url: cleanBuyUrl(t.buyUrl), published: !!input.publish, ...(input.cover === "keep" ? {} : { cover_path: input.cover }) });
+  const sample = !!input.sample && item.kind === "템플릿";
+  if (sample && !input.publish) {
+    if (!t.summary.trim()) return { ok: false, message: "한 줄 소개를 적어야 상점에 보여 줄 수 있어요" };
+    if (!item.shelf.slug && !(input.cover === "keep" ? item.shelf.coverPath : input.cover)) return { ok: false, message: "대표 그림을 올려야 상점에 보여 줄 수 있어요" };
+  }
+  const r = await updateItem(id, { sample, field: FIELDS.find((f) => f === input.field) ?? "", has: rowsOf(t.has), note: t.note.trim(), summary: t.summary.trim(), detail: t.detail.trim(), buy_url: cleanBuyUrl(t.buyUrl), published: !!input.publish, ...(input.cover === "keep" ? {} : { cover_path: input.cover }) });
   if (r.ok && input.cover !== "keep") await dropFiles([item.shelf.coverPath], COVERS);
   return r;
 }
@@ -303,7 +310,7 @@ export async function wipeMine(): Promise<Result> {
       if (r.error || !r.data.length) { console.error("wipeMine files", r.error?.message ?? "nothing removed"); return no; }
     }
   }
-  for (const t of ["bench_inquiries", "bench_orders", "bench_referrals", "bench_sales_imports", "bench_items", "bench_profiles"] as const) {
+  for (const t of ["bench_inquiries", "bench_orders", "bench_referrals", "bench_sales_imports", "bench_items", "bench_shops", "bench_packages", "bench_plugins", "bench_profiles"] as const) {
     const { error } = await sb.from(t).delete().eq("user_id", user.id);
     if (error) { console.error("wipeMine", t, error.message); return no; }
   }

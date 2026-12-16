@@ -1,3 +1,4 @@
+import { rowsOf } from "./plugins";
 // 입력 규칙. 화면과 서버가 같은 함수를 쓴다. (기능정의서 4장)
 export function itemNameError(name: string): string | null {
   const n = [...name.trim()].length;
@@ -96,11 +97,14 @@ export function cleanBuyUrl(raw: string): string | null {
   u.protocol = "https:";
   return !u.username && !u.port && u.href.length <= 500 && BUY_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`)) ? u.href : null;
 }
-export type ShelfText = { summary: string; detail: string; buyUrl: string };
+export type ShelfText = { summary: string; detail: string; has: string; note: string; buyUrl: string };
 export function shelfErrors(s: ShelfText): Partial<Record<keyof ShelfText, string>> {
   const e: Partial<Record<keyof ShelfText, string>> = {};
   if (len(s.summary) > 80) e.summary = "한 줄 소개를 80자 안으로 적어 주세요";
   if (len(s.detail) > 1000) e.detail = "설명을 1,000자 안으로 적어 주세요";
+  const has = rowsOf(s.has);
+  if (has.length > 12 || has.some((x) => len(x) > 100)) e.has = "12줄, 한 줄 100자 안으로 적어 주세요";
+  if (len(s.note) > 300) e.note = "300자 안으로 적어 주세요";
   if (cleanBuyUrl(s.buyUrl) === null) e.buyUrl = "Framer, Lemon Squeezy, Gumroad, Polar, Contra의 구매 주소만 쓸 수 있어요";
   return e;
 }

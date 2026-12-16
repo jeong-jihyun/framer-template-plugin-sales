@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LightCell, PageHead, Progress, SampleNote } from "@/components/ui";
+import { LightCell, PageHead, SampleNote } from "@/components/ui";
 import { judgeReleaseReady, shelfState } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
 import { EditItem } from "./EditItem";
 import { ShelfForm } from "./ShelfForm";
-import { coverUrl } from "@/lib/store";
+import { shelfCover } from "@/lib/store";
 import { currentUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "상품 상세" };
@@ -23,12 +23,23 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   ];
   return (
     <>
-      <PageHead title={item.name} note={j.ready ? "준비 완료" : "출시 준비 안 됨"} back={{ href: "/admin/items", label: "상품 목록" }} />
+      <PageHead title={item.name} note={j.ready ? "준비 완료" : "출시 준비 안 됨"} back={{ href: "/admin/items", label: "템플릿 목록" }} />
       {ws.sample && <SampleNote next="/admin/items" />}
-      <Progress label="통과한 항목" done={rows.filter((r) => r.v === "ok").length} total={rows.length} />
       <div className="cols">
+        {ws.sample ? (
+          <section className="card">
+            <h2>상품 정보</h2>
+            <dl>
+              <dt>종류</dt><dd>{item.kind}{item.pages ? ` · ${item.pages}페이지` : ""}</dd>
+              <dt>가격</dt><dd>{item.paid ? "유료 (마켓플레이스 표시가)" : "무료"}</dd>
+              <dt>라이선스</dt><dd>{item.licenseText}</dd>
+            </dl>
+          </section>
+        ) : <EditItem key={item.id} item={item} />}
+        {ws.owner && <ShelfForm key={`s-${item.id}`} id={item.id} kind={item.kind} userId={(await currentUser())!.id} shelf={item.shelf} cover={shelfCover(item.shelf.slug, item.shelf.coverPath)} state={shelfState(item, ws.today)} left={j.reasons.map((r) => r.text)} />}
         <section className="card">
-          <h2>출시 상태</h2>
+          <h2>판매 전 점검</h2>
+          <p className="meta">통과한 항목 {rows.filter((r) => r.v === "ok").length}/{rows.length}</p>
           <ul className="rows">
             {rows.map((r) => (
               <li key={r.name} className="row top">
@@ -41,17 +52,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <Link className="btn gap" href={`/admin/items/${item.id}/check`}>출시 점검 {j.lights.check === "ok" ? "보기" : "하기"}</Link>
           <Link className="btn gap" href={`/admin/items/${item.id}/versions`}>업데이트 {item.versions.length ? "기록 보기" : "기록하기"}</Link>
         </section>
-        {ws.sample ? (
-          <section className="card">
-            <h2>상품 정보</h2>
-            <dl>
-              <dt>종류</dt><dd>{item.kind}{item.pages ? ` · ${item.pages}페이지` : ""}</dd>
-              <dt>가격</dt><dd>{item.paid ? "유료 (마켓플레이스 표시가)" : "무료"}</dd>
-              <dt>라이선스</dt><dd>{item.licenseText}</dd>
-            </dl>
-          </section>
-        ) : <EditItem key={item.id} item={item} />}
-        {ws.owner && <ShelfForm id={item.id} userId={(await currentUser())!.id} shelf={item.shelf} cover={coverUrl(item.shelf.coverPath)} state={shelfState(item, ws.today)} left={j.reasons.map((r) => r.text)} />}
       </div>
     </>
   );

@@ -16,6 +16,17 @@ export const storeItems = cache(async (): Promise<StoreItem[] | null> => {
   if (error) { console.error("bench_store_items", error.message); return null; }
   return data as StoreItem[];
 });
+/** 견본 템플릿. 팔기 전에 구경만 시키는 것으로, 관리 화면의 상품에서 켜고 끈다. */
+export type Sample = { id: string; slug: string | null; name: string; paid: boolean; price_text: string; field: string; summary: string; detail: string; has: string[]; note: string; demo_url: string; cover_path: string | null };
+export const storeSamples = cache(async (): Promise<Sample[] | null> => {
+  const { data, error } = await anon().rpc("bench_sample_list");
+  if (error) { console.error("bench_sample_list", error.message); return null; }
+  return data as Sample[];
+});
+export const keyOf = (s: Sample) => s.slug ?? s.id;
+/** 올린 대표 그림이 먼저, 없으면 처음부터 있던 견본 그림 */
+export const shelfCover = (slug: string | null, path: string | null) => coverUrl(path) ?? (slug ? `/covers/${slug}.webp` : null);
+export const samplePrice = (s: Sample) => (!s.paid ? "무료" : s.price_text || "정하는 중");
 export async function retention(): Promise<number> {
   const { data, error } = await anon().rpc("bench_store_retention");
   if (error) { console.error("bench_store_retention", error.message); return 180; }

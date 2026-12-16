@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, recordAssetLicense, remindPendingInquiries } from "./core";
+import { NO_SHELF, aggregateSalesByItem, blockUnlicensedAssets, contrastRatio, judgeReleaseReady, measureTextContrast, recordAssetLicense, remindPendingInquiries } from "./core";
 import { assetErrors, goalError, itemNameError, safeNext } from "./validate";
 import { cleanBuyUrl, askErrors, shelfErrors } from "./validate";
 import { shelfState, soonExpiring } from "./core";
@@ -87,13 +87,13 @@ describe("입력 규칙", () => {
 
 describe("상점", () => {
   const item = items[1];
-  const shelf = { published: true, summary: "", detail: "", buyUrl: "", coverPath: null };
+  const shelf = { ...NO_SHELF, published: true, summary: "", detail: "", buyUrl: "", coverPath: null };
   it("구매 주소는 정해 둔 곳만", () => {
     expect(cleanBuyUrl("gumroad.com/l/a")).toBe("https://gumroad.com/l/a");
     expect(cleanBuyUrl("http://shop.lemonsqueezy.com/b")).toBe("https://shop.lemonsqueezy.com/b");
     expect(cleanBuyUrl(" ")).toBe("");
     for (const bad of ["https://evil.com", "https://gumroad.com.evil.com", "https://x@gumroad.com", "javascript:alert(1)", "https://notgumroad.com"]) expect(cleanBuyUrl(bad)).toBeNull();
-    expect(shelfErrors({ summary: "가".repeat(81), detail: "", buyUrl: "" }).summary).toBeTruthy();
+    expect(shelfErrors({ summary: "가".repeat(81), detail: "", has: "", note: "", buyUrl: "" }).summary).toBeTruthy();
   });
   it("권리가 빠지거나 기한이 지나면 내려간다", () => {
     expect(shelfState(item, "2026-12-16")).toBe("off");

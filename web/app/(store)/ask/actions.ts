@@ -1,6 +1,7 @@
 "use server";
-import { SHOWCASE, TOPICS } from "@/lib/showcase";
-import { anon } from "@/lib/store";
+import { publicCatalog } from "@/lib/catalog";
+import { TOPICS } from "@/lib/showcase";
+import { anon, keyOf, storeSamples } from "@/lib/store";
 import { askErrors } from "@/lib/validate";
 import type { Result } from "@/app/actions";
 
@@ -13,9 +14,10 @@ export async function sendAsk(input: { t: string; topic: string; email: string; 
   const bad = Object.values(askErrors({ email: String(input.email), body: String(input.body), agree: !!input.agree }))[0];
   if (bad) return { ok: false, message: bad };
   if (!TOPICS.includes(input.topic as never)) return { ok: false, message: SAY.bad };
-  const sample = SHOWCASE.find((s) => s.slug === input.t);
-  const item = !sample && /^[0-9a-f-]{36}$/.test(String(input.t)) ? input.t : null;
-  const { data, error } = await anon().rpc("bench_inquire", { p_item: item, p_about: sample ? `${sample.name} (견본)` : "", p_topic: input.topic, p_email: String(input.email), p_body: String(input.body) });
+  const t = String(input.t), [samples, c] = t ? await Promise.all([storeSamples(), publicCatalog()]) : [null, null];
+  const s = samples?.find((x) => keyOf(x) === t), p = c?.plugins.find((x) => x.slug === t), about = s ? `${s.name} (견본)` : p ? `${p.name} (플러그인)` : "";
+  const item = !about && /^[0-9a-f-]{36}$/.test(t) ? t : null;
+  const { data, error } = await anon().rpc("bench_inquire", { p_item: item, p_about: [...about].slice(0, 40).join(""), p_topic: input.topic, p_email: String(input.email), p_body: String(input.body) });
   if (error) { console.error("bench_inquire", error.message); return { ok: false, message: "보내지 못했어요. 잠시 후 다시 눌러 주세요" }; }
   return data === "ok" ? { ok: true } : { ok: false, message: SAY[String(data)] ?? SAY.bad };
 }

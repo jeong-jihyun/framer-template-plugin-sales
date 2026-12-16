@@ -39,7 +39,7 @@ export function PluginBook({ rows, fields, modules }: { rows: OwnPlugin[]; field
   const [add, setAdd] = useState(false);
   return <><section className="card form gap-b">{add ? <PluginForm p={null} fields={fields} done={() => setAdd(false)} /> : <button type="button" className="btn" onClick={() => setAdd(true)}>플러그인 새로 등록하기</button>}</section>
     <div className="cols">{rows.map((p) => <section key={p.id} className="card form"><div className="pair"><h2>{p.name}</h2><b>{p.price ? won(p.price) : "무료"}</b></div><p>{p.summary}</p>
-      <p className="meta">{p.shown ? "상점에 보여요" : "상점에서 숨겼어요"} · {modules.includes(p.slug) ? "설정만 하면 열려요" : "설명만 있어요. 기능은 따로 만들어야 해요"}</p>{p.basis && <p className="hintbox">값의 근거: {p.basis}</p>}
+      <p className="meta">{p.shown ? "상점에 보여요" : "상점에서 숨겼어요"} · {modules.includes(p.slug) ? "설정만 하면 열려요" : p.demo ? "Framer에 놓는 부품이에요" : "설명만 있어요. 기능은 따로 만들어야 해요"}</p>{p.basis && <p className="hintbox">값의 근거: {p.basis}</p>}
       <a className="filelink" href={`/plugins/${p.slug}`} target="_blank" rel="noopener">손님 화면 보기</a><details className="trade"><summary>고치기</summary><PluginForm p={p} fields={fields} /></details>
       <ConfirmDelete what={p.name} warn="이 플러그인이 든 추천 묶음도 상점에서 보이지 않게 돼요." run={() => deletePlugin(p.id)} /></section>)}</div></>;
 }

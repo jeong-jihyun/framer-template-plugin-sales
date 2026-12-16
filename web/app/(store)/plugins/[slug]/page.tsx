@@ -14,7 +14,8 @@ async function find(slug: string) { const c = await publicCatalog(); if (!c) thr
 export async function generateMetadata({ params }: P): Promise<Metadata> { const { p } = await find((await params).slug); return p ? { title: p.name, description: p.summary } : {}; }
 /** 폰 폭에서도 읽히게 견본만 작게. 실제 팩스에는 넣지 않는다. */
 const SMALL = "<style>@media(max-width:700px){body{margin:14px!important;font-size:14px!important}h1{font-size:26px!important}th{width:84px!important}th,td{padding:8px!important}.big{font-size:17px!important}}</style>";
-function Try({ slug, name }: { slug: string; name: string }) {
+function Try({ slug, name, demo }: { slug: string; name: string; demo: string }) {
+  if (demo) return <iframe className="try tall" title={`${name} 견본`} src={demo} />;
   if (slug === "alimtalk") return <div className="talk">{(["new", "ready", "done"] as const).map((k) => <p key={k} className="pre">{message(k, { shop: DEMO_SHOP.name, no: DEMO_ORDER.no, amount: DEMO_ORDER.amount, detail: DEMO_ORDER.detail, link: "https://example.com/o/0000" }).text}</p>)}</div>;
   if (slug === "fax-order") return <iframe className="try tall" title="발주서 견본" sandbox="" srcDoc={SMALL + faxHtml({ shop: DEMO_SHOP.name, no: DEMO_ORDER.no, phone: "010-0000-0000", at: "2026년 12월 17일 10:00", detail: { ...DEMO_ORDER.detail, when: "2026-12-20T15:00" } })} />;
   if (slug === "tracking") return <iframe className="try tall" title="배송 조회 견본" src="/o/demo" />;
@@ -28,15 +29,15 @@ export default async function Page({ params }: P) {
   return <><PageHead title={p.name} back={{ href: "/plugins", label: "플러그인 모두 보기" }}><p className="store-lead">{p.summary}</p></PageHead>
     <div className="product even">
       <div className="stack">
-        {m && <section className="card"><h2>직접 눌러 보기</h2><p className="meta gap">견본이라 실제로 보내거나 결제하지 않아요.</p><div className="gap"><Try slug={p.slug} name={p.name} /></div></section>}
+        {(m || p.demo) && <section className="card"><h2>직접 눌러 보기</h2><p className="meta gap">견본이라 실제로 보내거나 결제하지 않아요.</p><div className="gap"><Try slug={p.slug} name={p.name} demo={p.demo} /></div></section>}
         <section className="card"><h2>홈페이지에서 하는 일</h2><p className="gap pre">{p.detail}</p><ul className="has">{p.does.map((x) => <li key={x}><Icon name="ok" size={20} />{x}</li>)}</ul></section>
       </div>
       <div className="stack">
         <section className="card lime buy"><p className="price"><span>{p.price ? "예정가" : "값"}</span><b>{p.price ? won(p.price) : "무료"}</b></p>
-          {p.price ? <p>처음 한 번 내요. 서버 관리비는 달마다 {won(p.monthly)}이고, 여러 개를 달아도 한 번만 내요.</p> : <p>홈페이지를 의뢰하면 함께 달아 드려요.</p>}
+          {p.price ? <p>처음 한 번 내요. {p.monthly ? `서버 관리비는 달마다 ${won(p.monthly)}이고, 여러 개를 달아도 한 번만 내요.` : "달마다 내는 돈은 없어요."}</p> : <p>홈페이지를 의뢰하면 함께 달아 드려요.</p>}
           {p.price > 0 && packs.length > 0 && <p>{packs.map((k) => k.field).join(", ")} 추천 묶음으로 하면 더 싸요.</p>}
           <Link className="btn" href={`/order?plugins=${p.slug}`}>이 플러그인으로 의뢰하기</Link></section>
-        <section className="card"><h2>여는 순서</h2><p className="gap">의뢰하시면 가게 전용 설정 주소를 드려요. 거기에서 아래대로 하면 돼요.</p><ol className="num">{p.todo.map((x) => <li key={x}>{x}</li>)}</ol></section>
+        <section className="card"><h2>여는 순서</h2><p className="gap">{m ? "의뢰하시면 가게 전용 설정 주소를 드려요. 거기에서 아래대로 하면 돼요." : "홈페이지에 달아 드린 뒤 아래대로 하면 돼요."}</p><ol className="num">{p.todo.map((x) => <li key={x}>{x}</li>)}</ol></section>
         <section className="card"><h2>가게가 업체에 직접 내는 돈</h2><p className="gap">{p.vendor_cost || "없어요"}</p>{p.src_url && <a className="filelink" href={p.src_url} target="_blank" rel="noopener noreferrer">{p.src_name || "요금 보기"}<Icon name="out" size={18} /></a>}{p.note && <p className="hintbox gap">{p.note}</p>}</section>
       </div>
     </div></>;
