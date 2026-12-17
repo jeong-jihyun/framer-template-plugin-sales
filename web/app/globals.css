@@ -4,6 +4,7 @@
   --yellow: #FFE57A; --yellow-soft: #FFF3BF; --lime: #DFF3AE; --lime-ink: #3D5A12;
   --bg: #fff; --ink: #24281C; --muted: #5C6352; --line: #E8EADF; --gray: #F1F2EC;
   --orange: #E8710A; --orange-ink: #A34A00; --orange-bg: #FFE9D6; --danger: #B23227;
+  color-scheme: only light;
   --gutter: 20px; --tabbar: 72px;
 }
 * { box-sizing: border-box; }
