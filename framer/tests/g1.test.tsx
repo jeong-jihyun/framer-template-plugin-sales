@@ -354,6 +354,14 @@ describe("12 알레르기로 거르기", () => {
     expect((await mount(AllergyFilter, { items: [{ name: "물", allergens: "" }] })).text()).toContain("재료가 적혀 있지 않아요. 가게에 꼭 물어봐 주세요")
     expect((await mount(AllergyFilter, { items: [{ name: "물", allergens: "없음" }] })).text()).toContain("알레르기 재료 없음(가게 확인)")
   })
+  it("꼭 통과: 계란·유제품·호두처럼 다르게 적은 재료도 걸러지고, 단추에 없는 재료는 단추가 생긴다", async () => {
+    const items = [{ name: "계란빵", allergens: "계란, 밀가루" }, { name: "치즈볼", allergens: "유제품(치즈)" }, { name: "호두과자", allergens: "호두" }, { name: "복숭아차", allergens: "복숭아" }, { name: "물", allergens: "없음" }]
+    const m = await mount(AllergyFilter, { items })
+    const left = async (a: string) => { const b = all(m.el, "button").find((x) => x.textContent === `${a} 빼고 보기`)!; await click(b); const r = all(m.el, "li strong").map((x) => x.textContent); await click(b); return r }
+    expect(await left("달걀")).not.toContain("계란빵"); expect(await left("밀")).not.toContain("계란빵")
+    expect(await left("우유")).toEqual(["계란빵", "호두과자", "복숭아차", "물"]); expect(await left("견과류")).not.toContain("호두과자"); expect(await left("복숭아")).not.toContain("복숭아차")
+    expect(all(m.el, "button").length).toBe(7) // 처음 6개 + 복숭아
+  })
   it("꼭 통과(검수 2-3): 재료를 비운 메뉴는 거른 목록에 섞이지 않고 따로 묶인다", async () => {
     const items = [{ name: "라떼", allergens: "우유" }, { name: "물", allergens: "없음" }, { name: "스콘", allergens: "" }, { name: "샐러드", allergens: "대두" }, { name: "주스", allergens: " " }]
     const m = await mount(AllergyFilter, { items, allergens: ["우유", "대두"] })

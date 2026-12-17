@@ -10,11 +10,26 @@ const clean = (s) => String(s || "").trim()
 // "우유, 밀·달걀" → ["우유", "밀", "달걀"]. "없음"은 재료가 아니라 가게가 확인했다는 표시라 뺀다.
 const splitList = (s) =>
     String(s || "")
-        .split(/[,，、·/]+/)
+        .split(/[,，、·/()（）]+/)
         .map((x) => x.trim())
         .filter((x) => x && x !== "없음")
 // 재료 칸이 비었으면 '모름', "없음"만 적었으면 '가게가 없다고 확인함'
 const isNone = (s) => clean(s) === "없음"
+
+// 같은 재료를 다르게 적은 말. "계란"이라고 적은 메뉴도 "달걀 빼고 보기"에서 빠져야 한다.
+const SAME = { 계란: "달걀", 난류: "달걀", 밀가루: "밀", 소맥: "밀", 콩: "대두", 유제품: "우유", 피넛: "땅콩" }
+// 앞 재료가 들어가는 것들
+const PARTS = {
+    우유: ["치즈", "버터", "크림", "생크림", "연유", "분유", "요거트", "요구르트"],
+    대두: ["두부", "두유", "된장", "간장"],
+    밀: ["간장", "빵가루"],
+    견과류: ["아몬드", "호두", "잣", "캐슈넛", "피스타치오", "헤이즐넛", "피칸", "마카다미아"],
+}
+const base = (w) => SAME[w] || w
+const same = (w, a) => {
+    const x = base(w), y = base(a)
+    return x === y || (PARTS[x] || []).includes(y) || (PARTS[y] || []).includes(x)
+}
 
 /**
  * @framerSupportedLayoutWidth any-prefer-fixed
@@ -31,12 +46,14 @@ export default function AllergyFilter(props) {
     })
     // 재료 칸을 비우면 메뉴에 적힌 재료를 차례대로 모아 단추로 쓴다.
     const given = (Array.isArray(allergens) ? allergens : []).map(clean).filter(Boolean)
-    const names = Array.from(new Set(given.length ? given : withList.flatMap((it) => it.list)))
+    // 단추에 없는 재료가 메뉴에 적혀 있으면 단추를 저절로 더한다(거를 수 없는 재료가 남지 않게).
+    const names = []
+    for (const a of [...given, ...withList.flatMap((it) => it.list)]) if (!names.includes(a) && (given.includes(a) || !names.some((n) => same(a, n)))) names.push(a)
     const [off, setOff] = useState([])
     const active = off.filter((a) => names.includes(a))
     // 거르는 중이면 재료를 안 적은 메뉴는 거른 목록에 섞지 않고 맨 아래에 따로 묶는다(먹어도 되는 것처럼 보이지 않게).
     const filtering = active.length > 0
-    const shown = withList.filter((it) => (filtering ? !it.unknown && !it.list.some((a) => active.includes(a)) : true))
+    const shown = withList.filter((it) => (filtering ? !it.unknown && !it.list.some((w) => active.some((a) => same(w, a))) : true))
     const unknownItems = filtering ? withList.filter((it) => it.unknown) : []
     const unknownCount = withList.filter((it) => it.unknown).length
     const noteText = clean(note) || NOTE // 이 안내는 늘 보이게 한다
