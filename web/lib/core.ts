@@ -19,8 +19,10 @@ export type Item = {
   brokenLinks: number | null; demo: DemoState; demoUrl: string; scan: Scan | null; confirm: DemoConfirm; versions: Version[]; shelf: Shelf;
 };
 /** slug는 처음부터 있던 견본 화면(/demo/<slug>)의 이름. 새로 등록한 템플릿에는 없다. sample은 팔기 전에 구경만 시키는 상태. */
-export type Shelf = { published: boolean; sample: boolean; slug: string | null; field: string; has: string[]; note: string; summary: string; detail: string; buyUrl: string; coverPath: string | null };
-export const NO_SHELF: Shelf = { published: false, sample: false, slug: null, field: "", has: [], note: "", summary: "", detail: "", buyUrl: "", coverPath: null };
+export type Shelf = { published: boolean; sample: boolean; slug: string | null; field: string; has: string[]; note: string; summary: string; detail: string; buyUrl: string; coverPath: string | null; sellSite: boolean; priceWon: number | null; copyUrl: string; review: Review; reviewNote: string };
+/** 제작자 상품의 심사 상태. 빈 값은 아직 내지 않은 것이고, 주인의 상품에는 쓰지 않는다. */
+export type Review = "" | "심사 중" | "승인" | "돌려보냄";
+export const NO_SHELF: Shelf = { published: false, sample: false, slug: null, field: "", has: [], note: "", summary: "", detail: "", buyUrl: "", coverPath: null, sellSite: false, priceWon: null, copyUrl: "", review: "", reviewNote: "" };
 export type Sale = { orderNo: string; itemId: string; date: string; refunded: boolean };
 export type Inquiry = {
   id: string; itemId: string; summary: string; receivedAt: string; status: "대기" | "답변함"; refund?: boolean; about?: string; topic?: string; email?: string; deleteOn?: string;
@@ -118,7 +120,7 @@ export function judgeReleaseReady(item: Item, today: string) {
 
 /** 손님에게 실제로 보이는가. DB의 bench_store_items()와 같은 규칙: 권리가 모자라거나 데모에 개인정보가 있으면 자동으로 내려간다. */
 export function shelfState(item: Item, today: string): "off" | "on" | "hidden" {
-  if (!item.shelf.published) return "off";
+  if (!item.shelf.published && item.shelf.review !== "승인") return "off";
   return item.assets.length && !blockUnlicensedAssets(item.assets, today).length && !item.scan?.personal.length ? "on" : "hidden";
 }
 /** 기한이 곧 끝나는 라이선스를 가까운 순으로 */

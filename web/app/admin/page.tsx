@@ -3,11 +3,14 @@ import { Icon } from "@/components/icons";
 import { LightCell, PageHead, SampleNote } from "@/components/ui";
 import { judgeReleaseReady, remindPendingInquiries, shelfState, soonExpiring } from "@/lib/core";
 import { loadWorkspace } from "@/lib/data";
+import { MakerNote } from "@/components/MakerNote";
+import { loadReviews, whoami } from "@/lib/maker";
 import { sellerTurn } from "@/lib/order";
 import { loadOrders } from "@/lib/orders";
 
 export default async function Home() {
-  const { sample, today, goal, items, sold, inquiries } = await loadWorkspace();
+  const [ws, reviews] = [await loadWorkspace(), (await whoami()).owner ? await loadReviews() : null];
+  const { sample, today, goal, items, sold, inquiries } = ws;
   const judged = items.map((item) => ({ item, ...judgeReleaseReady(item, today) }));
   const ready = judged.filter((j) => j.ready).length;
   const unlicensed = judged.reduce((n, j) => n + j.unlicensed, 0);
@@ -21,6 +24,8 @@ export default async function Home() {
   const hidden = items.filter((i) => shelfState(i, today) === "hidden");
   const orders = (await loadOrders()).map((o) => ({ o, turn: sellerTurn(o) })).filter((x) => x.turn);
   const todos = [
+    ...(reviews?.items ?? []).filter((i) => i.review === "심사 중").map((i) => ({ key: `r${i.id}`, href: "/admin/review", tag: "심사", level: "bad", title: i.name, text: `${i.maker}의 심사 요청이 기다리고 있어요` })),
+    ...items.filter((i) => i.shelf.review === "돌려보냄").map((i) => ({ key: `b${i.id}`, href: `/admin/items/${i.id}`, tag: "심사", level: "bad", title: i.name, text: "관리자가 고칠 것을 적어 돌려보냈어요" })),
     ...orders.map(({ o, turn }) => ({ key: `o${o.id}`, href: `/admin/orders/${o.id}`, tag: "의뢰", level: "bad", title: o.title, text: turn! })),
     ...hidden.map((i) => ({ key: `h${i.id}`, href: `/admin/items/${i.id}`, tag: "상점", level: "bad", title: i.name, text: "권리나 개인정보 문제로 상점에서 내려가 있어요" })),
     ...blocked.map((j) => ({
@@ -43,7 +48,8 @@ export default async function Home() {
       </PageHead>
 
       {sample && <SampleNote next="/admin" />}
-      {!items.length && !orders.length ? (
+      {!sample && !ws.owner && <MakerNote maker={ws.maker} />}
+      {!items.length && !todos.length ? (
         <section className="card form">
           <h2>첫 템플릿을 등록해 주세요</h2>
           <p>이름과 종류만 적으면 할 일과 상태를 여기서 볼 수 있어요.</p>

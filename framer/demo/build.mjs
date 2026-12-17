@@ -1,5 +1,5 @@
 // 상점의 "직접 눌러 보기" 견본을 만든다. framer/free 를 고쳤으면 framer/tests 에서 npm install 뒤 `npm run demo` 를 다시 돌린다.
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "fs"
+import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "fs"
 import { dirname, join } from "path"
 import { fileURLToPath } from "url"
 import { createRequire } from "module"
@@ -20,6 +20,10 @@ export function go(name, C) {
 for (const n of names) writeFileSync(join(tmp, slugOf(n) + ".tsx"), `import C from "../../free/${n}.tsx"\nimport { go } from "./go"\ngo("${n}", C)`)
 buildSync({ entryPoints: names.map((n) => join(tmp, slugOf(n) + ".tsx")), bundle: true, splitting: true, format: "esm", minify: true, jsx: "automatic", target: "es2020", outdir: out, chunkNames: "c-[hash]", alias: { framer: join(tests, "framer-mock.ts") }, nodePaths: [join(tests, "node_modules")], define: { "process.env.NODE_ENV": '"production"' } })
 rmSync(tmp, { recursive: true })
+// 상점의 '코드 복사'가 읽는 원본. 비밀이 없는 무료 부품과 설정형 부품만 둔다.
+mkdirSync(join(out, "src"))
+for (const n of names) copyFileSync(join(here, "../free", `${n}.tsx`), join(out, "src", `${slugOf(n)}.txt`))
+copyFileSync(join(here, "../LayoutBenchPlugin.tsx"), join(out, "src/layout-bench-plugin.txt"))
 const P = (t) => `<p>${t}</p>`
 writeFileSync(join(out, "view.html"), `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>플러그인 견본</title>
 <style>body{margin:0;padding:16px;background:#fff;color:#24281C;font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}#page h2{margin:28px 0 6px;font-size:1.25rem}#page p{margin:0 0 12px}</style></head>

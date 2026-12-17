@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   ];
   return (
     <>
-      <PageHead title={item.name} note={j.ready ? "준비 완료" : "출시 준비 안 됨"} back={{ href: "/admin/items", label: "템플릿 목록" }} />
+      <PageHead title={item.name} note={j.ready ? "준비 완료" : "출시 준비 안 됨"} back={{ href: "/admin/items", label: ws.owner || ws.sample ? "템플릿 목록" : "내 상품" }} />
       {ws.sample && <SampleNote next="/admin/items" />}
       <div className="cols">
         {ws.sample ? (
@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </dl>
           </section>
         ) : <EditItem key={item.id} item={item} />}
-        {ws.owner && <ShelfForm key={`s-${item.id}`} id={item.id} kind={item.kind} userId={(await currentUser())!.id} shelf={item.shelf} cover={shelfCover(item.shelf.slug, item.shelf.coverPath)} state={shelfState(item, ws.today)} left={j.reasons.map((r) => r.text)} />}
+        {!ws.sample && <ShelfForm key={`s-${item.id}`} owner={ws.owner} paid={item.paid} id={item.id} kind={item.kind} userId={(await currentUser())!.id} shelf={item.shelf} cover={shelfCover(item.shelf.slug, item.shelf.coverPath)} state={shelfState(item, ws.today)} left={j.reasons.map((r) => r.text)} />}
         <section className="card">
           <h2>판매 전 점검</h2>
           <p className="meta">통과한 항목 {rows.filter((r) => r.v === "ok").length}/{rows.length}</p>

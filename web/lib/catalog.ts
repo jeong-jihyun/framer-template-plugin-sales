@@ -18,7 +18,7 @@ export const publicCatalog = cache(async (): Promise<Catalog | null> => {
   if (c.plugins.length || c.packages.length) return parts === 0 ? { ...c, plugins: [...c.plugins, ...(free as unknown as Plugin[])] } : c;
   return { plugins: seed.plugins.map(({ basis: _, ...x }) => x) as unknown as Plugin[], packages: seed.packages };
 });
-export type OwnPlugin = Plugin & { id: string; shown: boolean; basis: string };
+export type OwnPlugin = Plugin & { id: string; shown: boolean; basis: string; copy_url: string };
 /** 판매자용. 본인 줄만 읽힌다. */
 /** 표가 비어 있으면 처음 자료를 넣는다. 화면을 동시에 두 번 열어도 한 번만 들어간다. */
 export async function ownCatalog(again = false): Promise<{ plugins: OwnPlugin[]; packages: Pack[] }> {

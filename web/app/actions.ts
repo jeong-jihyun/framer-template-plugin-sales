@@ -1,6 +1,6 @@
 "use server";
 import { FIELDS } from "@/lib/order";
-import { rowsOf } from "@/lib/plugins";
+import { cleanCopyUrl, rowsOf, toWon } from "@/lib/plugins";
 import { revalidatePath } from "next/cache";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { cleanDemoUrl, scanDemo } from "@/lib/scan";
@@ -9,7 +9,7 @@ import { loadWorkspace } from "@/lib/data";
 import type { ContrastSample, DemoConfirm, ScreenKey, ScreenState } from "@/lib/core";
 import { PLACES, referralUrl } from "@/lib/referral";
 import type { SaleRow } from "@/lib/salesfile";
-import { cleanBuyUrl, shelfErrors, type ShelfText, assetErrors, compareVersions, versionErrors, type VersionText, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
+import { SELL_AT, sellErrors, type SellAt, cleanBuyUrl, shelfErrors, type ShelfText, assetErrors, compareVersions, versionErrors, type VersionText, cleanHex, contrastErrors, goalError, itemErrors, itemNameError, type AssetText, type ItemText } from "@/lib/validate";
 
 export type Result = { ok: true } | { ok: false; message: string };
 const LOGIN: Result = { ok: false, message: "로그인 시간이 지났어요. 다시 로그인해 주세요." };
@@ -259,7 +259,7 @@ export async function setAnswered(id: string, on: boolean) { return changeRow("b
 export async function deleteInquiry(id: string) { return changeRow("bench_inquiries", id, null); }
 
 /** 상점 설명을 저장하고 걸거나 내린다. 출시 준비가 끝나지 않은 상품은 걸 수 없다. */
-export async function saveShelf(id: string, input: ShelfText & { publish: boolean; sample: boolean; field: string; cover: string | "keep" | null }): Promise<Result> {
+export async function saveShelf(id: string, input: ShelfText & { publish: boolean; sample: boolean; field: string; cover: string | "keep" | null; at: SellAt; priceWon: string; copyUrl: string }): Promise<Result> {
   const user = await currentUser();
   if (!user) return LOGIN;
   const t: ShelfText = { summary: String(input.summary), detail: String(input.detail), has: String(input.has), note: String(input.note), buyUrl: String(input.buyUrl) };
@@ -269,17 +269,19 @@ export async function saveShelf(id: string, input: ShelfText & { publish: boolea
   const ws = await loadWorkspace();
   const item = ws.items.find((i) => i.id === id);
   if (!item) return { ok: false, message: "이 상품은 이미 지워졌어요" };
-  if (!ws.owner) return { ok: false, message: "상점 주인만 상품을 걸 수 있어요" };
+  const at = SELL_AT.find((x) => x === input.at) ?? "Framer", sell = { priceWon: String(input.priceWon), copyUrl: String(input.copyUrl) }, no = Object.values(sellErrors(at, item.paid, sell))[0];
+  if (no) return { ok: false, message: no };
+  if (input.publish && !ws.owner) return { ok: false, message: "제작자 상품은 심사를 거쳐 상점에 나가요" };
   if (input.publish) {
     if (!t.summary.trim()) return { ok: false, message: "한 줄 소개를 적어야 걸 수 있어요" };
     if (!judgeReleaseReady(item, ws.today).ready) return { ok: false, message: "권리와 점검을 모두 마쳐야 걸 수 있어요" };
   }
-  const sample = !!input.sample && item.kind === "템플릿";
+  const sample = ws.owner && !!input.sample && item.kind === "템플릿";
   if (sample && !input.publish) {
     if (!t.summary.trim()) return { ok: false, message: "한 줄 소개를 적어야 상점에 보여 줄 수 있어요" };
     if (!item.shelf.slug && !(input.cover === "keep" ? item.shelf.coverPath : input.cover)) return { ok: false, message: "대표 그림을 올려야 상점에 보여 줄 수 있어요" };
   }
-  const r = await updateItem(id, { sample, field: FIELDS.find((f) => f === input.field) ?? "", has: rowsOf(t.has), note: t.note.trim(), summary: t.summary.trim(), detail: t.detail.trim(), buy_url: cleanBuyUrl(t.buyUrl), published: !!input.publish, ...(input.cover === "keep" ? {} : { cover_path: input.cover }) });
+  const r = await updateItem(id, { sample, field: FIELDS.find((f) => f === input.field) ?? "", has: rowsOf(t.has), note: t.note.trim(), summary: t.summary.trim(), detail: t.detail.trim(), buy_url: at === "내 사이트" ? "" : cleanBuyUrl(t.buyUrl), sell_site: at !== "Framer", price_won: at !== "Framer" && item.paid ? toWon(sell.priceWon) : null, copy_url: at === "Framer" ? item.shelf.copyUrl : cleanCopyUrl(sell.copyUrl) ?? "", published: !!input.publish, ...(input.cover === "keep" ? {} : { cover_path: input.cover }) });
   if (r.ok && input.cover !== "keep") await dropFiles([item.shelf.coverPath], COVERS);
   return r;
 }
@@ -310,7 +312,7 @@ export async function wipeMine(): Promise<Result> {
       if (r.error || !r.data.length) { console.error("wipeMine files", r.error?.message ?? "nothing removed"); return no; }
     }
   }
-  for (const t of ["bench_inquiries", "bench_orders", "bench_referrals", "bench_sales_imports", "bench_items", "bench_shops", "bench_packages", "bench_plugins", "bench_profiles"] as const) {
+  for (const t of ["bench_inquiries", "bench_orders", "bench_referrals", "bench_sales_imports", "bench_items", "bench_shops", "bench_packages", "bench_plugins", "bench_makers", "bench_profiles"] as const) {
     const { error } = await sb.from(t).delete().eq("user_id", user.id);
     if (error) { console.error("wipeMine", t, error.message); return no; }
   }

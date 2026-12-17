@@ -35,7 +35,7 @@ export function EditItem({ item }: { item: Pick<Item, "id" | "name" | "kind" | "
         {kind === "템플릿"
           ? <Field id="pages" label="페이지 수" err={errs.pages}><input inputMode="numeric" placeholder="예: 6" {...bind("pages")} /></Field>
           : <Field id="compat" label="호환 버전" hint="시험해 본 Framer 버전이나 날짜를 적어 두세요." err={errs.compat}><input placeholder="예: 2026년 12월 Framer에서 확인" {...bind("compat")} /></Field>}
-        {paid && <Field id="priceText" label="표시 가격" hint="견본으로 보여 줄 때는 예정가로 나와요." err={errs.priceText}><input placeholder="예: $49" {...bind("priceText")} /></Field>}
+        {paid && <Field id="priceText" label="Framer에서 파는 값" hint="견본으로 보여 줄 때는 예정가로 나와요." err={errs.priceText}><input placeholder="예: $49" {...bind("priceText")} /></Field>}
         </div>
         <Field id="licenseText" label="구매자 라이선스 문구" hint="구매자가 몇 명, 몇 개 사이트에 쓸 수 있는지 적어 주세요." err={errs.licenseText}>
           <textarea rows={3} {...bind("licenseText")} />

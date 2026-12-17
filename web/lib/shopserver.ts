@@ -33,7 +33,7 @@ export function unseal(box: string | undefined): string {
   d.setAuthTag(b.subarray(-16));
   return Buffer.concat([d.update(b.subarray(12, -16)), d.final()]).toString("utf8");
 }
-async function call<T>(fn: string, args: object): Promise<T> {
+export async function call<T>(fn: string, args: object): Promise<T> {
   const { data, error } = await anon().rpc(fn, { p_key: dbKey(), ...args });
   if (error) throw new Error(`${fn}: ${error.message}`);
   return data as T;

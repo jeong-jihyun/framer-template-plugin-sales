@@ -1,8 +1,11 @@
 // 플러그인과 추천 묶음 계산. 화면·서버가 함께 쓰는 순수 함수만 둔다. 자료는 DB(bench_plugins·bench_packages)에 있다.
+import { moduleOf } from "./shop";
 export const STATES = ["바로 개통", "견본 있음", "주문 제작"] as const;
 export type Plugin = {
   slug: string; name: string; price: number; monthly: number; state: (typeof STATES)[number]; demo: string; fields: string[]; summary: string; detail: string;
   does: string[]; todo: string[]; vendor_cost: string; note: string; src_name: string; src_url: string;
+  /** 산 사람에게 줄 Framer 복사 링크가 있는지. 링크 자체는 손님 화면에 오지 않는다. */
+  has_copy?: boolean;
 };
 export type Pack = { field: string; plugins: string[]; price: number };
 export type Catalog = { plugins: Plugin[]; packages: Pack[] };
@@ -37,7 +40,7 @@ export function findPlugins<T extends Plugin>(list: T[], q: string, field: strin
   return words.length ? [...hit].sort((a, b) => first(b) - first(a)) : hit;
 }
 
-export type PluginText = { name: string; price: string; monthly: string; summary: string; detail: string; does: string; todo: string; vendor_cost: string; note: string; src_url: string; basis: string };
+export type PluginText = { name: string; price: string; monthly: string; summary: string; detail: string; does: string; todo: string; vendor_cost: string; note: string; src_url: string; basis: string; copy_url: string };
 const len = (s: string) => [...s.trim()].length;
 export const toWon = (s: string) => (/^\d{1,9}$/.test(s.replace(/[,\s원]/g, "")) ? Number(s.replace(/[,\s원]/g, "")) : NaN);
 export const rowsOf = (s: string) => s.split("\n").map((l) => l.replace(/^\s*(?:[-•·*]|\d+[.)])\s*/, "").trim()).filter(Boolean);
@@ -53,5 +56,26 @@ export function pluginErrors(t: PluginText): Partial<Record<keyof PluginText, st
   if (len(t.note) > 300) e.note = "300자 안으로 적어 주세요";
   if (len(t.basis) > 300) e.basis = "300자 안으로 적어 주세요";
   if (t.src_url.trim() && !/^https:\/\/[^\s]+\.[^\s]+$/.test(t.src_url.trim())) e.src_url = "https://로 시작하는 주소를 적어 주세요";
+  if (cleanCopyUrl(t.copy_url) === null) e.copy_url = COPY_HELP;
   return e;
+}
+
+export const COPY_HELP = "framer.com이나 framer.link로 시작하는 복사 링크를 적어 주세요";
+/** 산 사람에게 줄 링크. Framer 것만 받는다. 비우면 "", 쓸 수 없으면 null */
+export function cleanCopyUrl(raw: string): string | null {
+  const s = raw.trim();
+  if (!s) return "";
+  let u: URL;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
+  u.protocol = "https:";
+  return !u.username && !u.port && u.href.length <= 500 && /^(www\.)?framer\.(com|link)$/.test(u.hostname) && u.pathname.length > 1 ? u.href : null;
+}
+/** 이 사이트에서 바로 살 수 있는가. 설정형은 가게 설정 주소를, 나머지는 복사 링크를 바로 줄 수 있어야 한다. */
+export const canBuy = (p: Plugin) => !!moduleOf(p.slug) || (p.price > 0 && !!p.has_copy);
+/** 코드를 그대로 붙여 넣어 쓰는 무료 부품의 이름. 아니면 "" */
+export const partOf = (p: Plugin) => /^\/parts\/view\.html\?p=([a-z-]+)$/.exec(p.demo)?.[1] ?? "";
+/** 묶음 안의 돈 내는 것을 모두 여기서 살 수 있으면, 장바구니에 담을 것들 */
+export function packCart(k: Pack, plugins: Plugin[]): string[] | null {
+  const o = openPack(k, plugins);
+  return o && o.paid.length && o.paid.every(canBuy) ? [...o.paid, ...o.free.filter(canBuy)].map((p) => p.slug) : null;
 }

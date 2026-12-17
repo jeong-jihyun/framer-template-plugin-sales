@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { Result } from "@/app/actions";
 import { FIELDS } from "@/lib/order";
-import { pluginErrors, rowsOf, toWon, type PluginText } from "@/lib/plugins";
+import { cleanCopyUrl, pluginErrors, rowsOf, toWon, type PluginText } from "@/lib/plugins";
 import { MODULES } from "@/lib/shop";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 
@@ -13,10 +13,10 @@ const ID = /^[0-9a-f-]{36}$/;
 const done = (error: { message: string } | null, what: string): Result => { if (error) { console.error(what, error.message); return FAIL; } revalidatePath("/", "layout"); return { ok: true }; };
 export async function savePlugin(id: string | null, raw: PluginText, fields: string[], shown: boolean): Promise<Result> {
   if (!(await currentUser())) return LOGIN;
-  const t = Object.fromEntries((["name", "price", "monthly", "summary", "detail", "does", "todo", "vendor_cost", "note", "src_url", "basis"] as const).map((k) => [k, String(raw?.[k] ?? "").trim()])) as PluginText;
+  const t = Object.fromEntries((["name", "price", "monthly", "summary", "detail", "does", "todo", "vendor_cost", "note", "src_url", "basis", "copy_url"] as const).map((k) => [k, String(raw?.[k] ?? "").trim()])) as PluginText;
   const bad = Object.values(pluginErrors(t))[0];
   if (bad) return no(bad);
-  const row = { ...t, price: toWon(t.price), monthly: toWon(t.monthly), does: rowsOf(t.does), todo: rowsOf(t.todo), shown: !!shown, fields: [...FIELDS, "꽃배달"].filter((f) => Array.isArray(fields) && fields.includes(f)) };
+  const row = { ...t, copy_url: cleanCopyUrl(t.copy_url) ?? "", price: toWon(t.price), monthly: toWon(t.monthly), does: rowsOf(t.does), todo: rowsOf(t.todo), shown: !!shown, fields: [...FIELDS, "꽃배달"].filter((f) => Array.isArray(fields) && fields.includes(f)) };
   const sb = await supabaseServer();
   if (id === null) return done((await sb.from("bench_plugins").insert({ ...row, slug: `p-${randomBytes(4).toString("hex")}`, state: "주문 제작" })).error, "savePlugin new");
   return ID.test(id) ? done((await sb.from("bench_plugins").update(row).eq("id", id)).error, "savePlugin") : FAIL;

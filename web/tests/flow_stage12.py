@@ -12,9 +12,9 @@ with sync_playwright() as p:
     go("/plugins/booking"); t=g.locator("main").inner_text(); ok("예약 신청: 견본·값·달마다 없음", "50,000원" in t and "달마다 내는 돈은 없어요" in t and "0원이고" not in t and "전용 설정 주소" not in t and g.frame_locator("iframe").locator("body").inner_text()!="")
     go("/t/cafe"); ok("카페 화면: 예정가와 묶음", "$39~$79" in g.locator(".buy").inner_text() and "450,000원" in g.locator(".pack").inner_text()); g.get_by_text("이런 것으로 만들어 주세요").click(); g.wait_for_url("**/order?**"); ok("의뢰서에 이어짐", g.input_value("#like")=="모퉁이 커피")
     go("/ask?t=booking"); ok("문의에 플러그인 이름", "예약 신청" in g.locator("select").first.locator("option:checked").inner_text())
-    go("/admin/items"); ok("로그인 전 예시에도 네 단추", g.locator(".goods-nav a").count()==4)
+    go("/admin/items"); ok("로그인 전 예시에도 다섯 단추", g.locator(".goods-nav a").count()==5)
     go("/login"); g.fill("#email","s12@example.com"); g.click("button.btn"); g.fill("#code","123456"); g.wait_for_url(U+"/admin")
-    go("/admin/items"); ok("단추와 개수", g.locator(".goods-nav").inner_text().split("\n")==["템플릿 3","플러그인 70","추천 묶음 7","가맹점 0"]); ok("템플릿 3개가 견본으로 보임", g.locator(".item-card").count()==3 and g.locator(".item-card .chip").all_inner_texts()==["견본으로 보임"]*3); g.screenshot(path=D+"/items.png",full_page=True)
+    go("/admin/items"); ok("단추와 개수", g.locator(".goods-nav").inner_text().split("\n")==["템플릿 3","플러그인 70","추천 묶음 7","가맹점 0","제작자 0"]); ok("템플릿 3개가 견본으로 보임", g.locator(".item-card").count()==3 and g.locator(".item-card .chip").all_inner_texts()==["견본으로 보임"]*3); g.screenshot(path=D+"/items.png",full_page=True)
     for n,w in (("플러그인","플러그인 새로 등록하기"),("추천 묶음","업종 묶음 더하기"),("가맹점","가맹점 새로 만들기"),("템플릿","템플릿 새로 등록하기")):
         g.locator(".goods-nav a",has_text=n).click(); g.locator(".goods-nav a.on",has_text=n).wait_for(); ok(f"{n} 화면", g.get_by_text(w).first.is_visible())
     # 고치면 상점에 반영

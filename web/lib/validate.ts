@@ -1,4 +1,4 @@
-import { rowsOf } from "./plugins";
+import { cleanCopyUrl, COPY_HELP, rowsOf, toWon } from "./plugins";
 // 입력 규칙. 화면과 서버가 같은 함수를 쓴다. (기능정의서 4장)
 export function itemNameError(name: string): string | null {
   const n = [...name.trim()].length;
@@ -106,5 +106,26 @@ export function shelfErrors(s: ShelfText): Partial<Record<keyof ShelfText, strin
   if (has.length > 12 || has.some((x) => len(x) > 100)) e.has = "12줄, 한 줄 100자 안으로 적어 주세요";
   if (len(s.note) > 300) e.note = "300자 안으로 적어 주세요";
   if (cleanBuyUrl(s.buyUrl) === null) e.buyUrl = "Framer, Lemon Squeezy, Gumroad, Polar, Contra의 구매 주소만 쓸 수 있어요";
+  return e;
+}
+
+export const SELL_AT = ["Framer", "내 사이트", "둘 다"] as const;
+export type SellAt = (typeof SELL_AT)[number];
+export type SellText = { priceWon: string; copyUrl: string };
+/** 내 사이트에서 팔 때 필요한 것. Framer에서만 팔면 검사하지 않는다. */
+export function sellErrors(at: SellAt, paid: boolean, s: SellText): Partial<Record<keyof SellText, string>> {
+  const e: Partial<Record<keyof SellText, string>> = {};
+  if (at === "Framer") return e;
+  const n = toWon(s.priceWon);
+  if (paid && !(n >= 100 && n <= 100_000_000)) e.priceWon = "100원부터 1억 원까지 숫자로 적어 주세요";
+  const c = cleanCopyUrl(s.copyUrl);
+  if (!c) e.copyUrl = c === null ? COPY_HELP : "산 사람에게 줄 복사 링크를 적어 주세요";
+  return e;
+}
+export function makerErrors(m: { name: string; intro: string }): { name?: string; intro?: string } {
+  const e: { name?: string; intro?: string } = {};
+  if (len(m.name) < 2 || len(m.name) > 20) e.name = "이름을 2자에서 20자 사이로 적어 주세요";
+  else if (/판짜기|layout ?bench|관리자|framer|프레이머/i.test(m.name)) e.name = "이 상점이나 Framer로 오해할 수 있는 이름은 쓸 수 없어요";
+  if (len(m.intro) > 200) e.intro = "200자 안으로 적어 주세요";
   return e;
 }

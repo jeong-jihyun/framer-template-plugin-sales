@@ -9,6 +9,9 @@ export const coverUrl = (path: string | null) => (path ? `${SB_URL}/storage/v1/o
 export type StoreItem = {
   id: string; name: string; kind: "템플릿" | "플러그인"; paid: boolean; price_text: string; pages: number | null; compat: string; license_text: string;
   summary: string; detail: string; buy_url: string; demo_url: string; cover_path: string | null; version: string | null;
+  field: string; has: string[]; note: string; maker: string;
+  /** 이 사이트에서 바로 살 수 있는 값(원). 살 수 없으면 null */
+  site_price: number | null;
 };
 /** 읽지 못하면 null. 빈 상점과 구분해서 보여 준다. */
 export const storeItems = cache(async (): Promise<StoreItem[] | null> => {
@@ -32,4 +35,4 @@ export async function retention(): Promise<number> {
   if (error) { console.error("bench_store_retention", error.message); return 180; }
   return Number(data);
 }
-export const priceOf = (i: StoreItem) => (!i.paid ? "무료" : i.price_text || "구매 화면에서 확인");
+export const priceOf = (i: StoreItem) => (!i.paid ? "무료" : i.site_price !== null ? `${i.site_price.toLocaleString("ko-KR")}원` : i.price_text || "구매 화면에서 확인");

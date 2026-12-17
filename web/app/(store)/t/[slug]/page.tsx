@@ -6,6 +6,7 @@ import { PackCard } from "@/components/PluginPack";
 import { Preview } from "@/components/Preview";
 import { PageHead } from "@/components/ui";
 import { publicCatalog } from "@/lib/catalog";
+import { ready } from "@/lib/shopserver";
 import { coverUrl, keyOf, priceOf, samplePrice, shelfCover, storeItems, storeSamples } from "@/lib/store";
 
 /** 12단계에 플러그인으로 옮긴 옛 주소 */
@@ -44,7 +45,7 @@ export default async function Page({ params }: P) {
     </>
   );
   if (!item) notFound();
-  const cover = coverUrl(item.cover_path);
+  const cover = coverUrl(item.cover_path), here = item.site_price !== null && ready(), cat = item.field ? await publicCatalog() : null, pk = cat?.packages.find((k) => k.field === item.field);
   return (
     <>
       <PageHead title={item.name} back={back}><p className="store-lead">{item.summary}</p></PageHead>
@@ -52,10 +53,12 @@ export default async function Page({ params }: P) {
         <div className="preview">{cover && <img className="cover" src={cover} alt={`${item.name} 화면`} />}{item.demo_url && <a className="btn quiet" href={item.demo_url} target="_blank" rel="noopener noreferrer">실제 화면 열어 보기<Icon name="out" size={18} /></a>}</div>
         <div className="stack">
           <section className="card lime buy"><p className="price"><span>가격</span><b>{priceOf(item)}</b></p>
-            {item.buy_url ? <><a className="btn" href={item.buy_url} target="_blank" rel="noopener">{item.paid ? "구매하러 가기" : "무료로 받기"}<Icon name="out" size={18} /></a><p className="meta">{new URL(item.buy_url).hostname.replace(/^www\./, "")}에서 {item.paid ? "결제해요" : "받아요"}.</p></> : <p>구매 방법은 문의로 알려 드려요.</p>}
-            <Link className={item.buy_url ? "btn white" : "btn"} href={`/ask?t=${item.id}`}>문의하기</Link></section>
-          <section className="card"><h2>이런 상품이에요</h2><p className="gap pre">{item.detail}</p>
-            <dl><dt>종류</dt><dd>{item.kind}{item.pages ? ` · ${item.pages}페이지` : ""}</dd>{item.version && <><dt>버전</dt><dd>{item.version}</dd></>}{item.compat && <><dt>호환</dt><dd>{item.compat}</dd></>}{item.license_text && <><dt>사용 조건</dt><dd>{item.license_text}</dd></>}</dl></section>
+            {here && <><Link className="btn" href={`/buy?t=${item.id}`}>{item.paid ? "여기서 바로 사기" : "무료로 받기"}</Link><p className="meta">{item.paid ? "결제하면 내 Framer로 복사하는 링크를 바로 드려요." : "이메일만 적으면 복사 링크를 바로 드려요."}</p></>}
+            {item.buy_url ? <><a className={here ? "btn white" : "btn"} href={item.buy_url} target="_blank" rel="noopener">{here ? "Framer 쪽에서 사기" : item.paid ? "구매하러 가기" : "무료로 받기"}<Icon name="out" size={18} /></a><p className="meta">{new URL(item.buy_url).hostname.replace(/^www\./, "")}에서 {item.paid ? `${here && item.price_text ? `${item.price_text}에 ` : ""}결제해요` : "받아요"}.</p></> : !here && <p>구매 방법은 문의로 알려 드려요.</p>}
+            <Link className={item.buy_url || here ? "btn white" : "btn"} href={`/ask?t=${item.id}`}>문의하기</Link></section>
+          <section className="card"><h2>이런 상품이에요</h2><p className="gap pre">{item.detail}</p>{item.has.length > 0 && <Has list={item.has} />}{item.note && <p className="hintbox gap">{item.note}</p>}
+            <dl>{item.maker && <><dt>만든 이</dt><dd>{item.maker}</dd></>}<dt>종류</dt><dd>{item.kind}{item.pages ? ` · ${item.pages}페이지` : ""}</dd>{item.version && <><dt>버전</dt><dd>{item.version}</dd></>}{item.compat && <><dt>호환</dt><dd>{item.compat}</dd></>}{item.license_text && <><dt>사용 조건</dt><dd>{item.license_text}</dd></>}</dl></section>
+          {cat && pk && <PackCard pack={pk} plugins={cat.plugins} title="추천 풀 패키지" item={here ? item.id : undefined} after="상품 값은 따로예요. 결제 수수료처럼 업체에 내는 돈도 들어 있지 않아요." />}
         </div>
       </div>
     </>

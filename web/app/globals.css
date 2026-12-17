@@ -288,3 +288,7 @@ a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14p
 .plug-find { display: grid; gap: 12px; margin-bottom: 14px; } .plug-find + .filters { margin-bottom: 16px; } @media (min-width: 600px) { .plug-find { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } } .btn.more { display: block; width: fit-content; margin: 20px auto 0; text-align: center; } button.text-link { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .try.part { border: 1px solid var(--line); background: #fff; } .with-icon { display: flex; align-items: center; gap: 10px; }
 .pair:has(.with-icon) { align-items: center; } .pair:has(.with-icon) > b { flex: none; white-space: nowrap; } .with-icon { min-width: 0; }
+
+/* 제작자 상품과 바로 사기 */
+.nav.four { grid-template-columns: repeat(4, 1fr); } .review { margin-top: 32px; } .review > h2 { margin-bottom: 12px; } .card h3 { font-size: 1.125rem; margin: 0; min-width: 0; } .links-row { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.buy-list { display: grid; } .buy-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); } .buy-text { display: grid; flex: 1; min-width: 0; } .buy-list .link { flex: none; padding: 0 16px; } .buy-list li:first-child { border-top: 0; } .trial { display: grid; gap: 12px; } .form .trial .btn + .btn { margin-top: 0; }
