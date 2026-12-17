@@ -1,5 +1,5 @@
 // 도장 모으기 (LAYOUT BENCH 무료 플러그인) v1.0
-// 손님이 방문할 때 가게가 알려 준 확인 글자를 넣으면 도장이 하나 찍힌다. 도장은 그 손님의 기기(브라우저)에만 저장되고, 하루(한국 날짜)에 하나만 찍힌다.
+// 손님이 방문할 때 가게가 알려 준 확인 글자를 넣으면 도장이 하나 찍힌다. 도장은 그 손님의 기기(브라우저)에만 저장되고, 하루(한국 날짜)에 하나만 찍힌다(설정에서 끌 수 있음).
 import { useEffect, useId, useState } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
@@ -20,7 +20,7 @@ function Check({ size }) {
  * @framerIntrinsicWidth 360
  */
 export default function StampCard(props) {
-    const { title, total, reward, code, inputLabel, stampText, okText, wrongText, againText, countText, doneText, resetText, deviceText, blockedText, noCodeText, font, color, textColor, stampColor, stampTextColor, emptyColor, buttonColor, buttonTextColor, radius, padding, style } = props
+    const { title, total, oncePerDay, reward, code, inputLabel, stampText, okText, wrongText, againText, countText, doneText, resetText, deviceText, blockedText, noCodeText, font, color, textColor, stampColor, stampTextColor, emptyColor, buttonColor, buttonTextColor, radius, padding, style } = props
     const onCanvas = RenderTarget.current() === RenderTarget.canvas
     const goal = Math.min(30, Math.max(1, Math.round(Number(total) || 10)))
     const key = `lb-stamp-${goal}` // 개수를 바꾸면 새 카드
@@ -65,7 +65,7 @@ export default function StampCard(props) {
         if (onCanvas || full || !answer) return
         const today = seoulDate(new Date())
         if (norm(typed) !== answer) return setMsg("wrong")
-        if (last === today) return setMsg("again")
+        if (oncePerDay !== false && last === today) return setMsg("again") // 끄면 하루에 여러 번 찍을 수 있다
         save(count + 1, today)
         setTyped("")
         setMsg("ok")
@@ -136,6 +136,7 @@ export default function StampCard(props) {
 StampCard.defaultProps = {
     title: "도장 모으기",
     total: 10,
+    oncePerDay: true,
     reward: "도장을 다 모으면 받을 혜택을 적어 주세요",
     code: "예시123",
     inputLabel: "가게에서 알려 준 글자",
@@ -163,6 +164,7 @@ StampCard.defaultProps = {
 addPropertyControls(StampCard, {
     title: { type: ControlType.String, title: "제목", defaultValue: "도장 모으기" },
     total: { type: ControlType.Number, title: "도장 개수", defaultValue: 10, min: 1, max: 30, step: 1, displayStepper: true, description: "개수를 바꾸면 손님 카드가 새로 시작돼요." },
+    oncePerDay: { type: ControlType.Boolean, title: "하루 하나만", defaultValue: true, enabledTitle: "켬", disabledTitle: "끔", description: "켜 두면 같은 손님이 하루(한국 날짜)에 도장을 하나만 찍어요." },
     reward: { type: ControlType.String, title: "혜택", defaultValue: "도장을 다 모으면 받을 혜택을 적어 주세요", displayTextArea: true },
     code: { type: ControlType.String, title: "확인 글자", defaultValue: "예시123", description: "가게에서 손님에게 말로 알려 줄 글자예요. 이 칸은 누구나 볼 수 있으니 자주 바꿔 주세요. 띄어쓰기·대소문자는 가리지 않아요." },
     inputLabel: { type: ControlType.String, title: "입력 칸 이름", defaultValue: "가게에서 알려 준 글자" },

@@ -189,7 +189,7 @@ RibbonText.defaultProps = {
     padding: 16,
 }
 
-const phrases = (title, defaultValue) => ({ type: ControlType.Array, title, defaultValue, control: { type: ControlType.String, placeholder: "리본에 쓸 문구" } })
+const phrases = (title, defaultValue) => ({ type: ControlType.Array as const, title, defaultValue, control: { type: ControlType.String as const, placeholder: "리본에 쓸 문구" } })
 addPropertyControls(RibbonText, {
     title: { type: ControlType.String, title: "제목", defaultValue: "리본 문구 고르기" },
     congratsLabel: { type: ControlType.String, title: "축하 이름", defaultValue: "축하" },

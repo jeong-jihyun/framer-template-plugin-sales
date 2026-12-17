@@ -2,10 +2,15 @@
   "name": "layout-bench-free-plugins-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "TZ=America/New_York vitest run", "types": "tsc -p tsconfig.json", "width": "node width.mjs" },
+  "scripts": {
+    "test": "TZ=America/New_York vitest run",
+    "types": "tsc -p tsconfig.json",
+    "width": "node width.mjs"
+  },
   "devDependencies": {
     "@types/react": "19.3.4",
     "esbuild": "0.28.2",
+    "framer": "3.0.4",
     "jsdom": "26.1.0",
     "jsqr": "1.4.0",
     "react": "19.3.1",

@@ -116,7 +116,7 @@ HoursTable.defaultProps = {
     padding: 14,
 }
 
-const day = (title) => ({ type: ControlType.String, title, defaultValue: "11:00-21:00", placeholder: "11:00-21:00 (쉬면 비움)" })
+const day = (title) => ({ type: ControlType.String as const, title, defaultValue: "11:00-21:00", placeholder: "11:00-21:00 (쉬면 비움)" })
 addPropertyControls(HoursTable, {
     title: { type: ControlType.String, title: "제목", defaultValue: "영업시간", description: "비우면 제목 없이 표만 보여요." },
     mon: day("월요일"),

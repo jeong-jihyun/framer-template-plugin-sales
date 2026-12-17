@@ -132,7 +132,7 @@ OpenNow.defaultProps = {
     padding: 14,
 }
 
-const day = (title) => ({ type: ControlType.String, title, defaultValue: "11:00-21:00", placeholder: "11:00-21:00 (쉬면 비움)" })
+const day = (title) => ({ type: ControlType.String as const, title, defaultValue: "11:00-21:00", placeholder: "11:00-21:00 (쉬면 비움)" })
 addPropertyControls(OpenNow, {
     mon: day("월요일"),
     tue: day("화요일"),

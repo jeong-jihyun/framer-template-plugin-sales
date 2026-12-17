@@ -351,7 +351,27 @@ describe("12 알레르기로 거르기", () => {
     const m = await mount(AllergyFilter, { allergens: [] })
     expect(all(m.el, "button").map((b) => b.textContent)).toEqual(["우유 빼고 보기", "밀 빼고 보기", "달걀 빼고 보기", "대두 빼고 보기", "견과류 빼고 보기"])
     expect(all(m.el, "li")[1].textContent).toContain("들어간 재료: 밀, 달걀, 우유")
-    expect((await mount(AllergyFilter, { items: [{ name: "물", allergens: "" }] })).text()).toContain("적힌 알레르기 재료가 없어요")
+    expect((await mount(AllergyFilter, { items: [{ name: "물", allergens: "" }] })).text()).toContain("재료가 적혀 있지 않아요. 가게에 꼭 물어봐 주세요")
+    expect((await mount(AllergyFilter, { items: [{ name: "물", allergens: "없음" }] })).text()).toContain("알레르기 재료 없음(가게 확인)")
+  })
+  it("꼭 통과(검수 2-3): 재료를 비운 메뉴는 거른 목록에 섞이지 않고 따로 묶인다", async () => {
+    const items = [{ name: "라떼", allergens: "우유" }, { name: "물", allergens: "없음" }, { name: "스콘", allergens: "" }, { name: "샐러드", allergens: "대두" }, { name: "주스", allergens: " " }]
+    const m = await mount(AllergyFilter, { items, allergens: ["우유", "대두"] })
+    expect(all(m.el, "li").length).toBe(5) // 거르기 전에는 모두 보이고
+    expect(m.text()).not.toContain("재료를 확인하지 못한 메뉴")
+    await click(all(m.el, "button").find((b) => b.textContent === "우유 빼고 보기")!)
+    const sec = m.el.querySelector('section[aria-label="재료를 확인하지 못한 메뉴"]')!
+    const main = all(m.el, "li").filter((l) => !sec.contains(l)).map((l) => l.querySelector("strong")!.textContent)
+    expect(main).toEqual(["물", "샐러드"]) // 재료 안 적은 스콘·주스는 거른 목록에 없음
+    expect(sec.textContent).toContain("재료를 확인하지 못한 메뉴 2개")
+    expect([...sec.querySelectorAll("strong")].map((x) => x.textContent)).toEqual(["스콘", "주스"])
+    expect(m.el.querySelector('[role="status"]')!.textContent).toBe("메뉴 2개")
+    expect(m.text()).toContain("알레르기 재료 없음(가게 확인)")
+  })
+  it("편집 화면에서 재료를 안 적은 메뉴가 있으면 가게에 알린다", async () => {
+    const t = (await mount(AllergyFilter, { items: [{ name: "스콘", allergens: "" }, { name: "물", allergens: "없음" }] }, "canvas")).text()
+    expect(t).toContain("재료를 적지 않은 메뉴가 1개 있어요")
+    expect((await mount(AllergyFilter, {}, "canvas")).text()).not.toContain("재료를 적지 않은 메뉴")
   })
   it("단추는 button이고 44px 이상", async () => {
     for (const b of all((await mount(AllergyFilter)).el, "button")) { expect(b.tagName).toBe("BUTTON"); expect(b.style.minHeight).toBe("44px"); expect(b.style.minWidth).toBe("44px") }

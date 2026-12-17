@@ -158,8 +158,8 @@ CompareTable.defaultProps = {
     radius: 12,
 }
 
-const name = (title, v) => ({ type: ControlType.String, title, defaultValue: v, placeholder: "비우면 이 상품은 안 보임" })
-const value = (title) => ({ type: ControlType.String, title })
+const name = (title, v) => ({ type: ControlType.String as const, title, defaultValue: v, placeholder: "비우면 이 상품은 안 보임" })
+const value = (title) => ({ type: ControlType.String as const, title })
 addPropertyControls(CompareTable, {
     name1: name("상품 1 이름", "기본형"),
     name2: name("상품 2 이름", "표준형"),

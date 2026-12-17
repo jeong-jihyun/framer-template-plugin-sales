@@ -9,6 +9,10 @@ import * as SG from "../free/SizeGuide"
 import * as PT from "../free/PriceTag"
 import * as BS from "../free/BundleSum"
 const BeforeAfter = BA.default, PhotoZoom = PZ.default, CompareTable = CT.default, VariantPick = VP.default, SizeGuide = SG.default, PriceTag = PT.default, BundleSum = BS.default
+// 처음 값이 비어 있어(지어낸 치수 금지) 모양 시험에는 예시 치수를 넣은 판을 쓴다.
+const SG_EX = [{ name: "S", v1: "48", v2: "42", v3: "66", v4: "60", v5: "" }, { name: "M", v1: "51", v2: "44", v3: "69", v4: "61", v5: "" }, { name: "L", v1: "54", v2: "46", v3: "72", v4: "62", v5: "" }]
+const SizeGuideEx: any = (p: any) => <SizeGuide {...p} />
+SizeGuideEx.defaultProps = { ...(SizeGuide as any).defaultProps, sizes: SG_EX }
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval", "setTimeout", "clearTimeout"] }); document.body.innerHTML = ""; document.body.style.overflow = ""; localStorage.clear() })
 afterEach(() => { vi.useRealTimers(); delete (HTMLElement.prototype as any).clientWidth })
@@ -22,7 +26,7 @@ const all = [BeforeAfter, PhotoZoom, CompareTable, VariantPick, SizeGuide, Price
 describe("공통", () => {
   it("default export 하나만", () => { for (const M of [BA, PZ, CT, VP, SG, PT, BS]) expect(Object.keys(M)).toEqual(["default"]) })
   it("편집 화면에서는 타이머 없음", async () => { at("2026-12-15T10:00"); for (const C of all) { vi.clearAllTimers(); await mount(C, { endDate: "2026-12-31" }, "canvas"); expect(vi.getTimerCount()).toBe(0) } })
-  it("설정 칸을 모두 비워도 깨지지 않음(미리보기·편집 화면)", async () => { at("2026-12-15T10:00"); for (const C of all) for (const t of ["preview", "canvas"]) { const m = await mount(C, emptied(C), t); expect(m.el.innerHTML.length).toBeGreaterThan(10) } })
+  it("설정 칸을 모두 비워도 깨지지 않음(미리보기·편집 화면)", async () => { at("2026-12-15T10:00"); for (const C of all) for (const t of ["preview", "canvas"]) { const m = await mount(C, emptied(C), t); if (C === SizeGuide && t === "preview") expect(m.el.innerHTML).toBe(""); else expect(m.el.innerHTML.length).toBeGreaterThan(10) } })
 })
 
 describe("13 전후 비교", () => {
@@ -152,22 +156,23 @@ describe("16 색·종류 고르기", () => {
 describe("17 크기표", () => {
   const cells = (m: any) => Array.from(m.el.querySelectorAll('[data-part="value"]')).map((e: any) => e.textContent)
   it("꼭 통과: cm 단위가 모든 칸에 분명함(폰 카드)", async () => {
-    setWidth(320); const m = await mount(SizeGuide); expect(m.el.firstElementChild!.getAttribute("data-mode")).toBe("cards")
+    setWidth(320); const m = await mount(SizeGuideEx); expect(m.el.firstElementChild!.getAttribute("data-mode")).toBe("cards")
     const c = cells(m); expect(c.length).toBe(12); for (const t of c) expect(t).toMatch(/^\d+(\.\d+)?cm$/)
     expect(m.text()).toContain("모든 치수의 단위는 cm예요.")
   })
   it("꼭 통과: cm 단위가 모든 칸에 분명함(넓은 표)", async () => {
-    setWidth(900); const m = await mount(SizeGuide); expect(m.el.querySelector("table")).not.toBeNull(); expect((m.el.querySelector("table") as HTMLElement).style.tableLayout).toBe("fixed")
+    setWidth(900); const m = await mount(SizeGuideEx); expect(m.el.querySelector("table")).not.toBeNull(); expect((m.el.querySelector("table") as HTMLElement).style.tableLayout).toBe("fixed")
     const c = cells(m); expect(c.length).toBe(12); for (const t of c) expect(t).toMatch(/cm$/)
     for (const th of Array.from(m.el.querySelectorAll("thead th")).slice(1)) expect(th.textContent).toContain("(cm)")
     expect(m.el.querySelector("caption")!.textContent).toContain("cm")
   })
   it("단위 겹치지 않음·범위·빈 칸", async () => {
-    const m = await mount(SizeGuide, { sizes: [{ name: "M", v1: "48cm", v2: "48~50", v3: "48.5", v4: "" }] }); expect(cells(m)).toEqual(["48cm", "48~50cm", "48.5cm", "—"])
-    expect((await mount(SizeGuide, { unit: "" })).el.querySelector('[data-part="value"]')!.textContent).toBe("48cm")
+    const m = await mount(SizeGuideEx, { sizes: [{ name: "M", v1: "48cm", v2: "48~50", v3: "48.5", v4: "" }] }); expect(cells(m)).toEqual(["48cm", "48~50cm", "48.5cm", "—"])
+    expect((await mount(SizeGuideEx, { unit: "" })).el.querySelector('[data-part="value"]')!.textContent).toBe("48cm")
   })
-  it("재는 법 그림·글", async () => { const m = await mount(SizeGuide, { howImage: "https://example.com/how.png" }); expect(m.el.querySelector("img")!.getAttribute("alt")).toBe("재는 법 그림"); expect(m.text()).toContain("평평하게") })
-  it("비우면 안내", async () => { expect((await mount(SizeGuide, emptied(SizeGuide))).text()).toContain("잴 곳과 크기별 치수를 넣어") })
+  it("재는 법 그림·글", async () => { const m = await mount(SizeGuideEx, { howImage: "https://example.com/how.png" }); expect(m.el.querySelector("img")!.getAttribute("alt")).toBe("재는 법 그림"); expect(m.text()).toContain("평평하게") })
+  it("비우면 안내(편집 화면), 손님 화면은 숨김", async () => { expect((await mount(SizeGuide, emptied(SizeGuide), "canvas")).text()).toContain("잴 곳과 크기별 치수를 넣어"); expect((await mount(SizeGuide, emptied(SizeGuide))).el.innerHTML).toBe("") })
+  it("처음 값: 지어낸 치수가 손님에게 안 보이고 편집 화면에서만 예시", async () => { setWidth(900); expect((await mount(SizeGuide)).el.innerHTML).toBe(""); const c = await mount(SizeGuide, {}, "canvas"); expect(c.text()).toContain("48cm"); expect(c.text()).toContain("예시 치수예요") })
   it("기본 색 대비", () => { const d = SizeGuide.defaultProps as any; expect(contrast(d.textColor, d.color)).toBeGreaterThanOrEqual(4.5); expect(contrast(d.headTextColor, d.headColor)).toBeGreaterThanOrEqual(4.5) })
 })
 

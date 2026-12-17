@@ -140,6 +140,7 @@ export default function AddCalendar(props) {
     }
 
     const box = { ...style, fontSize: 16, lineHeight: 1.5, ...font, width: "100%", boxSizing: "border-box" as const, padding, background: color, color: textColor, borderRadius: radius }
+    if (!event && !onCanvas) return null // 날짜가 없으면 손님 화면에서는 숨긴다(지난 예시 날짜가 보이지 않게)
     if (!event)
         return (
             <div style={box}>
@@ -184,8 +185,8 @@ export default function AddCalendar(props) {
 
 AddCalendar.defaultProps = {
     title: "행사 이름",
-    start: "2026-12-24 18:00",
-    end: "2026-12-24 20:00",
+    start: "",
+    end: "",
     place: "예시시 예시구 예시로 12",
     details: "",
     googleText: "구글 달력에 넣기",
@@ -204,8 +205,8 @@ AddCalendar.defaultProps = {
 
 addPropertyControls(AddCalendar, {
     title: { type: ControlType.String, title: "제목", defaultValue: "행사 이름" },
-    start: { type: ControlType.String, title: "시작", defaultValue: "2026-12-24 18:00", placeholder: "2026-12-24 18:00", description: "한국 시간으로 적어요. 하루 종일이면 날짜만 적어요." },
-    end: { type: ControlType.String, title: "끝", defaultValue: "2026-12-24 20:00", placeholder: "2026-12-24 20:00 (비우면 1시간)" },
+    start: { type: ControlType.String, title: "시작", defaultValue: "", placeholder: "2026-12-24 18:00", description: "한국 시간으로 적어요. 하루 종일이면 날짜만 적어요. 비우면 손님 화면에서 숨겨요." },
+    end: { type: ControlType.String, title: "끝", defaultValue: "", placeholder: "2026-12-24 20:00 (비우면 1시간)" },
     place: { type: ControlType.String, title: "장소", defaultValue: "예시시 예시구 예시로 12", placeholder: "없으면 비움" },
     details: { type: ControlType.String, title: "글", defaultValue: "", displayTextArea: true, placeholder: "달력에 함께 넣을 안내 (없으면 비움)" },
     googleText: { type: ControlType.String, title: "구글 버튼 글", defaultValue: "구글 달력에 넣기", description: "비우면 이 버튼을 숨겨요." },

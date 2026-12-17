@@ -4,13 +4,17 @@ import { useState } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 const NOTE = "정확한 것은 가게에 물어봐 주세요. 적힌 재료는 가게가 알려 준 것이에요."
+const UNKNOWN = "재료가 적혀 있지 않아요. 가게에 꼭 물어봐 주세요"
+const NONE = "알레르기 재료 없음(가게 확인)"
 const clean = (s) => String(s || "").trim()
-// "우유, 밀·달걀" → ["우유", "밀", "달걀"]
+// "우유, 밀·달걀" → ["우유", "밀", "달걀"]. "없음"은 재료가 아니라 가게가 확인했다는 표시라 뺀다.
 const splitList = (s) =>
     String(s || "")
         .split(/[,，、·/]+/)
         .map((x) => x.trim())
-        .filter(Boolean)
+        .filter((x) => x && x !== "없음")
+// 재료 칸이 비었으면 '모름', "없음"만 적었으면 '가게가 없다고 확인함'
+const isNone = (s) => clean(s) === "없음"
 
 /**
  * @framerSupportedLayoutWidth any-prefer-fixed
@@ -18,19 +22,40 @@ const splitList = (s) =>
  * @framerIntrinsicWidth 390
  */
 export default function AllergyFilter(props) {
-    const { title, allergens, items, buttonText, containsText, noneText, countText, emptyText, note, font, color, textColor, cardColor, lineColor, activeColor, activeTextColor, radius, padding, style } = props
+    const { title, allergens, items, buttonText, containsText, noneText, unknownText, unknownGroupText, countText, emptyText, note, font, color, textColor, cardColor, lineColor, activeColor, activeTextColor, radius, padding, style } = props
     const onCanvas = RenderTarget.current() === RenderTarget.canvas
     const menu = (Array.isArray(items) ? items : []).filter((it) => it && (clean(it.name) || clean(it.price) || clean(it.desc)))
-    const withList = menu.map((it) => ({ ...it, list: splitList(it.allergens) }))
+    const withList = menu.map((it) => {
+        const list = splitList(it.allergens)
+        return { ...it, list, unknown: list.length === 0 && !isNone(it.allergens) }
+    })
     // 재료 칸을 비우면 메뉴에 적힌 재료를 차례대로 모아 단추로 쓴다.
     const given = (Array.isArray(allergens) ? allergens : []).map(clean).filter(Boolean)
     const names = Array.from(new Set(given.length ? given : withList.flatMap((it) => it.list)))
     const [off, setOff] = useState([])
     const active = off.filter((a) => names.includes(a))
-    const shown = withList.filter((it) => !it.list.some((a) => active.includes(a)))
+    // 거르는 중이면 재료를 안 적은 메뉴는 거른 목록에 섞지 않고 맨 아래에 따로 묶는다(먹어도 되는 것처럼 보이지 않게).
+    const filtering = active.length > 0
+    const shown = withList.filter((it) => (filtering ? !it.unknown && !it.list.some((a) => active.includes(a)) : true))
+    const unknownItems = filtering ? withList.filter((it) => it.unknown) : []
+    const unknownCount = withList.filter((it) => it.unknown).length
     const noteText = clean(note) || NOTE // 이 안내는 늘 보이게 한다
     const toggle = (a) => setOff((o) => (o.includes(a) ? o.filter((x) => x !== a) : [...o, a]))
     const label = (a) => (clean(buttonText) || "{재료} 빼고 보기").replace("{재료}", a)
+
+    const card = (it, i) => (
+        <li key={i} style={{ minWidth: 0, padding: 12, border: `1px solid ${lineColor}`, borderRadius: Math.min(radius, 20), background: cardColor }}>
+            <p style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 10px", margin: 0, overflowWrap: "anywhere" }}>
+                <strong style={{ minWidth: 0 }}>{clean(it.name) || "메뉴"}</strong>
+                {clean(it.price) ? <span>{clean(it.price)}</span> : null}
+            </p>
+            {clean(it.desc) ? <p style={{ margin: "4px 0 0", fontSize: "0.9em", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{clean(it.desc)}</p> : null}
+            <p style={{ margin: "6px 0 0", fontSize: "0.9em", fontWeight: it.unknown ? 700 : 400, overflowWrap: "anywhere" }}>
+                {it.list.length ? `${clean(containsText) || "들어간 재료"}: ${it.list.join(", ")}` : it.unknown ? clean(unknownText) || UNKNOWN : clean(noneText) || NONE}
+            </p>
+        </li>
+    )
+    const grid = { listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 220px), 1fr))", gap: 10 }
 
     return (
         <div className="lbf-allergy" style={{ ...style, fontSize: 16, lineHeight: 1.5, ...font, width: "100%", boxSizing: "border-box", padding, background: color, color: textColor, borderRadius: radius }}>
@@ -77,21 +102,15 @@ export default function AllergyFilter(props) {
             <p role="status" aria-live="polite" style={{ margin: "12px 0 0", fontSize: "0.92em", overflowWrap: "anywhere" }}>
                 {menu.length === 0 ? (onCanvas ? "오른쪽 칸에 메뉴와 알레르기 재료를 넣어 주세요." : "") : shown.length ? String(countText || "").replace("{개수}", String(shown.length)) : clean(emptyText) || "고른 재료를 빼면 남는 메뉴가 없어요."}
             </p>
-            {shown.length > 0 ? (
-                <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 220px), 1fr))", gap: 10 }}>
-                    {shown.map((it, i) => (
-                        <li key={i} style={{ minWidth: 0, padding: 12, border: `1px solid ${lineColor}`, borderRadius: Math.min(radius, 20), background: cardColor }}>
-                            <p style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 10px", margin: 0, overflowWrap: "anywhere" }}>
-                                <strong style={{ minWidth: 0 }}>{clean(it.name) || "메뉴"}</strong>
-                                {clean(it.price) ? <span>{clean(it.price)}</span> : null}
-                            </p>
-                            {clean(it.desc) ? <p style={{ margin: "4px 0 0", fontSize: "0.9em", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{clean(it.desc)}</p> : null}
-                            <p style={{ margin: "6px 0 0", fontSize: "0.9em", overflowWrap: "anywhere" }}>
-                                {it.list.length ? `${clean(containsText) || "들어간 재료"}: ${it.list.join(", ")}` : clean(noneText) || "적힌 알레르기 재료가 없어요"}
-                            </p>
-                        </li>
-                    ))}
-                </ul>
+            {shown.length > 0 ? <ul style={grid}>{shown.map(card)}</ul> : null}
+            {unknownItems.length > 0 ? (
+                <section aria-label="재료를 확인하지 못한 메뉴" style={{ marginTop: 16, paddingTop: 12, borderTop: `1px solid ${lineColor}` }}>
+                    <p style={{ margin: 0, fontWeight: 700, overflowWrap: "anywhere" }}>{(clean(unknownGroupText) || "재료를 확인하지 못한 메뉴 {개수}개").replace("{개수}", String(unknownItems.length))}</p>
+                    <ul style={grid}>{unknownItems.map(card)}</ul>
+                </section>
+            ) : null}
+            {onCanvas && unknownCount > 0 ? (
+                <p style={{ margin: "10px 0 0", fontSize: 13, overflowWrap: "anywhere" }}>재료를 적지 않은 메뉴가 {unknownCount}개 있어요. 손님에게는 "가게에 꼭 물어봐 주세요"로 보이고, 거를 때는 따로 묶여요. 들어 있는 재료가 정말 없으면 "없음"이라고 적어 주세요.</p>
             ) : null}
         </div>
     )
@@ -108,7 +127,9 @@ AllergyFilter.defaultProps = {
     ],
     buttonText: "{재료} 빼고 보기",
     containsText: "들어간 재료",
-    noneText: "적힌 알레르기 재료가 없어요",
+    noneText: NONE,
+    unknownText: UNKNOWN,
+    unknownGroupText: "재료를 확인하지 못한 메뉴 {개수}개",
     countText: "메뉴 {개수}개",
     emptyText: "고른 재료를 빼면 남는 메뉴가 없어요.",
     note: NOTE,
@@ -138,14 +159,16 @@ addPropertyControls(AllergyFilter, {
             controls: {
                 name: { type: ControlType.String, title: "이름", defaultValue: "예시 메뉴" },
                 price: { type: ControlType.String, title: "값", defaultValue: "", placeholder: "5,000원" },
-                allergens: { type: ControlType.String, title: "알레르기 재료", defaultValue: "", placeholder: "우유, 밀, 달걀", description: "쉼표로 나눠 적어요." },
+                allergens: { type: ControlType.String, title: "알레르기 재료", defaultValue: "", placeholder: "우유, 밀, 달걀", description: "쉼표로 나눠 적어요. 들어 있는 재료가 없으면 \"없음\"이라고 적어요." },
                 desc: { type: ControlType.String, title: "설명", defaultValue: "", displayTextArea: true },
             },
         },
     },
     buttonText: { type: ControlType.String, title: "단추 글", defaultValue: "{재료} 빼고 보기", description: "{재료} 자리에 재료 이름이 들어가요." },
     containsText: { type: ControlType.String, title: "들어간 재료 글", defaultValue: "들어간 재료" },
-    noneText: { type: ControlType.String, title: "재료가 비었을 때 글", defaultValue: "적힌 알레르기 재료가 없어요" },
+    noneText: { type: ControlType.String, title: "재료 없음 글", defaultValue: NONE, description: "메뉴의 재료 칸에 \"없음\"이라고 적었을 때 보여요." },
+    unknownText: { type: ControlType.String, title: "재료를 안 적었을 때 글", defaultValue: UNKNOWN },
+    unknownGroupText: { type: ControlType.String, title: "확인 못 한 메뉴 묶음 글", defaultValue: "재료를 확인하지 못한 메뉴 {개수}개", description: "거르는 중일 때 재료를 안 적은 메뉴를 맨 아래에 따로 묶어요." },
     countText: { type: ControlType.String, title: "개수 글", defaultValue: "메뉴 {개수}개", description: "{개수} 자리에 보이는 메뉴 수가 들어가요." },
     emptyText: { type: ControlType.String, title: "남는 메뉴가 없을 때 글", defaultValue: "고른 재료를 빼면 남는 메뉴가 없어요." },
     note: { type: ControlType.String, title: "안내 글", defaultValue: NOTE, description: "비우면 처음 글이 나와요. 이 안내는 늘 보여요.", displayTextArea: true },

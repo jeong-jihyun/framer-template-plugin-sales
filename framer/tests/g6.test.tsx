@@ -110,6 +110,11 @@ describe("42 맨 위로", () => {
     const m = await mount(BackToTop, { targetId: "#top-menu" }); await scrollTo(900); await act(async () => { m.el.querySelector("button")!.click() })
     expect((window as any).scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: "auto" }); expect(document.activeElement).toBe(head)
   })
+  it("처음 자리는 왼쪽 아래(30번 문의 단추와 겹치지 않게)", async () => {
+    page(5000, 800); setProp(window, "scrollY", 1000)
+    const b = (await mount(BackToTop)).el.querySelector("button")!; expect(b.style.left).toBe("16px"); expect(b.style.right).toBe("")
+    expect((await mount(BackToTop, { position: "right" })).el.querySelector("button")!.style.right).toBe("16px")
+  })
   it("단추 48px, 글 보이기, 자리, 안전 여백", async () => {
     page(5000, 800); setProp(window, "scrollY", 1000)
     const b = (await mount(BackToTop, { showLabel: true, position: "left" })).el.querySelector("button")!

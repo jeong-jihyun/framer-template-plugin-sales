@@ -8,6 +8,12 @@ import CouponCopy from "../free/CouponCopy"
 import EventCalendar from "../free/EventCalendar"
 import LuckyWheel from "../free/LuckyWheel"
 import StampCard from "../free/StampCard"
+// 처음 값이 비어 있어(지난 예시 날짜 금지) 시험에는 예시 날짜·행사를 넣은 판을 쓴다.
+const AddCalendarEx: any = (p: any) => <AddCalendar {...p} />
+AddCalendarEx.defaultProps = { ...(AddCalendar as any).defaultProps, start: "2026-12-24 18:00", end: "2026-12-24 20:00" }
+const EV_EX = [{ date: "2026-12-24", title: "예시 행사", text: "행사 내용을 적어 주세요." }, { date: "2026-12-31", title: "예시 행사 2", text: "" }]
+const EventCalendarEx: any = (p: any) => <EventCalendar {...p} />
+EventCalendarEx.defaultProps = { ...(EventCalendar as any).defaultProps, events: EV_EX }
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval", "setTimeout", "clearTimeout"] })
@@ -37,7 +43,7 @@ describe("34 일정에 넣기", () => {
   it("뉴욕 시간대 기기에서도 .ics 시간이 한국 시간으로 맞다 (파일 글자 직접 검사)", async () => {
     expect(process.env.TZ).toBe("America/New_York")
     at("2026-12-15T10:00")
-    const { ics } = icsOf((await mount(AddCalendar)).el)
+    const { ics } = icsOf((await mount(AddCalendarEx)).el)
     expect(ics).toContain("\r\nDTSTART:20261224T090000Z\r\n") // 한국 18:00 = 세계 표준시 09:00
     expect(ics).toContain("\r\nDTEND:20261224T110000Z\r\n") // 한국 20:00
     expect(zToKst(field(ics, "DTSTART:"))).toBe("2026-12-24 18:00")
@@ -49,19 +55,19 @@ describe("34 일정에 넣기", () => {
   })
   it("한국 아침 7시 행사는 세계 표준시 전날 22시로 적힌다(날짜가 바뀌는 경우)", async () => {
     at("2026-12-15T10:00")
-    const { ics } = icsOf((await mount(AddCalendar, { start: "2026-12-25 07:00", end: "2026-12-25 08:30" })).el)
+    const { ics } = icsOf((await mount(AddCalendarEx, { start: "2026-12-25 07:00", end: "2026-12-25 08:30" })).el)
     expect(field(ics, "DTSTART:")).toBe("20261224T220000Z")
     expect(zToKst(field(ics, "DTEND:"))).toBe("2026-12-25 08:30")
   })
   it("끝을 비우면 1시간, 끝이 시작보다 이르면 1시간 + 편집 화면 안내", async () => {
     at("2026-12-15T10:00")
-    expect(field(icsOf((await mount(AddCalendar, { end: "" })).el).ics, "DTEND:")).toBe("20261224T100000Z")
-    expect(field(icsOf((await mount(AddCalendar, { end: "2026-12-24 17:00" })).el).ics, "DTEND:")).toBe("20261224T100000Z")
-    expect((await mount(AddCalendar, { end: "2026-12-24 17:00" }, "canvas")).text()).toContain("끝나는 때를 시작보다 뒤로")
+    expect(field(icsOf((await mount(AddCalendarEx, { end: "" })).el).ics, "DTEND:")).toBe("20261224T100000Z")
+    expect(field(icsOf((await mount(AddCalendarEx, { end: "2026-12-24 17:00" })).el).ics, "DTEND:")).toBe("20261224T100000Z")
+    expect((await mount(AddCalendarEx, { end: "2026-12-24 17:00" }, "canvas")).text()).toContain("끝나는 때를 시작보다 뒤로")
   })
   it("하루 종일 행사는 한국 날짜로 적고 끝 날짜를 포함한다", async () => {
     at("2026-12-15T10:00")
-    const m = await mount(AddCalendar, { start: "2026-12-24", end: "2026-12-25" })
+    const m = await mount(AddCalendarEx, { start: "2026-12-24", end: "2026-12-25" })
     const { ics } = icsOf(m.el)
     expect(ics).toContain("DTSTART;VALUE=DATE:20261224\r\n")
     expect(ics).toContain("DTEND;VALUE=DATE:20261226\r\n")
@@ -71,7 +77,7 @@ describe("34 일정에 넣기", () => {
   })
   it("구글 달력 주소도 같은 순간·한국 시간대", async () => {
     at("2026-12-15T10:00")
-    const a = (await mount(AddCalendar, { details: "준비물: 없음" })).el.querySelector('a[href^="https://calendar.google.com"]')!
+    const a = (await mount(AddCalendarEx, { details: "준비물: 없음" })).el.querySelector('a[href^="https://calendar.google.com"]')!
     const u = new URL(a.getAttribute("href")!)
     expect(u.searchParams.get("dates")).toBe("20261224T090000Z/20261224T110000Z")
     expect(u.searchParams.get("ctz")).toBe("Asia/Seoul")
@@ -81,37 +87,37 @@ describe("34 일정에 넣기", () => {
     expect(a.getAttribute("rel")).toContain("noopener")
   })
   it("화면에 한국 시간으로 보인다", async () => {
-    at("2026-12-15T10:00"); expect((await mount(AddCalendar)).text()).toContain("2026년 12월 24일 (목) 오후 6시 ~ 오후 8시 · 한국 시간")
+    at("2026-12-15T10:00"); expect((await mount(AddCalendarEx)).text()).toContain("2026년 12월 24일 (목) 오후 6시 ~ 오후 8시 · 한국 시간")
   })
   it("특별한 글자 막기, 긴 한글 줄은 75바이트로 접기, DTSTAMP는 지금", async () => {
     at("2026-12-15T10:00")
     const long = "가나다라마바사아자차카타파하".repeat(8)
-    const { ics, a } = icsOf((await mount(AddCalendar, { title: "송년회, 1부; 2부", details: long + "\n둘째 줄\\끝" })).el)
+    const { ics, a } = icsOf((await mount(AddCalendarEx, { title: "송년회, 1부; 2부", details: long + "\n둘째 줄\\끝" })).el)
     expect(ics).toContain("SUMMARY:송년회\\, 1부\\; 2부")
     for (const line of ics.split("\r\n")) expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
     const unfolded = ics.replace(/\r\n /g, "")
     expect(unfolded).toContain("DESCRIPTION:" + long + "\\n둘째 줄\\\\끝")
     expect(field(ics, "DTSTAMP:")).toBe("20261215T010000Z")
     expect(a.getAttribute("download")).toBe("event.ics")
-    expect(icsOf((await mount(AddCalendar, { fileName: "year/end.ics" })).el).a.getAttribute("download")).toBe("yearend.ics")
+    expect(icsOf((await mount(AddCalendarEx, { fileName: "year/end.ics" })).el).a.getAttribute("download")).toBe("yearend.ics")
   })
   it("잘못 적은 시작은 버튼 없이 안내", async () => {
     at("2026-12-15T10:00")
-    const m = await mount(AddCalendar, { start: "12월 24일 6시" }); expect(m.el.querySelectorAll("a").length).toBe(0); expect(m.text()).toContain("가게에 물어봐")
-    expect((await mount(AddCalendar, { start: "2026-02-30 10:00" })).el.querySelectorAll("a").length).toBe(0)
-    expect((await mount(AddCalendar, { start: "2026-12-24 6시" }, "canvas")).text()).toContain("2026-12-24 18:00처럼")
+    const m = await mount(AddCalendarEx, { start: "12월 24일 6시" }); expect(m.el.innerHTML).toBe(""); expect((await mount(AddCalendarEx, { start: "12월 24일 6시" }, "canvas")).text()).toContain("가게에 물어봐")
+    expect((await mount(AddCalendarEx, { start: "2026-02-30 10:00" })).el.querySelectorAll("a").length).toBe(0)
+    expect((await mount(AddCalendarEx, { start: "2026-12-24 6시" }, "canvas")).text()).toContain("2026-12-24 18:00처럼")
   })
   it("누르는 것은 a(href)이고 48px, 편집 화면에서는 눌러도 움직이지 않음", async () => {
     at("2026-12-15T10:00")
-    const links = [...(await mount(AddCalendar)).el.querySelectorAll("a")]
+    const links = [...(await mount(AddCalendarEx)).el.querySelectorAll("a")]
     expect(links.length).toBe(2); for (const a of links) { expect(a.getAttribute("href")).toBeTruthy(); expect(a.style.minHeight).toBe("48px") }
-    const c = (await mount(AddCalendar, {}, "canvas")).el.querySelector("a")!; const ev = new MouseEvent("click", { bubbles: true, cancelable: true }); await act(async () => { c.dispatchEvent(ev) }); expect(ev.defaultPrevented).toBe(true)
-    document.body.innerHTML = ""; vi.clearAllTimers(); at("2026-12-15T10:00"); await mount(AddCalendar, {}, "canvas"); expect(vi.getTimerCount()).toBe(0)
+    const c = (await mount(AddCalendarEx, {}, "canvas")).el.querySelector("a")!; const ev = new MouseEvent("click", { bubbles: true, cancelable: true }); await act(async () => { c.dispatchEvent(ev) }); expect(ev.defaultPrevented).toBe(true)
+    document.body.innerHTML = ""; vi.clearAllTimers(); at("2026-12-15T10:00"); await mount(AddCalendarEx, {}, "canvas"); expect(vi.getTimerCount()).toBe(0)
   })
   it("버튼 글을 비우면 그 버튼만 숨김, 칸을 모두 비워도 깨지지 않음", async () => {
     at("2026-12-15T10:00")
-    expect((await mount(AddCalendar, { googleText: "" })).el.querySelectorAll("a").length).toBe(1)
-    expect((await mount(AddCalendar, emptied(AddCalendar))).el.innerHTML.length).toBeGreaterThan(10)
+    expect((await mount(AddCalendarEx, { googleText: "" })).el.querySelectorAll("a").length).toBe(1)
+    expect((await mount(AddCalendar, emptied(AddCalendar))).el.innerHTML).toBe("")
     expect((await mount(AddCalendar, emptied(AddCalendar), "canvas")).text()).toContain("행사 제목을 넣어")
   })
 })
@@ -247,13 +253,13 @@ describe("38 행사 달력", () => {
   afterEach(() => { HTMLElement.prototype.getBoundingClientRect = rect; delete (globalThis as any).ResizeObserver })
 
   it("폰(좁은 폭)에서는 목록으로 바뀐다", async () => {
-    width = 360; at("2026-12-15T10:00"); const m = await mount(EventCalendar)
+    width = 360; at("2026-12-15T10:00"); const m = await mount(EventCalendarEx)
     expect(m.el.querySelector("[data-view]")!.getAttribute("data-view")).toBe("list"); expect(m.el.querySelector("table")).toBeNull()
     const items = m.el.querySelectorAll("ol > li"); expect(items.length).toBe(2)
     expect(items[0].textContent).toContain("12월 24일 (목)"); expect(items[0].textContent).toContain("예시 행사"); expect(items[0].textContent).toContain("행사 내용을 적어 주세요.")
   })
   it("넓은 폭에서는 한 달 달력에 점, 날을 누르면 내용", async () => {
-    width = 800; at("2026-12-15T10:00"); const m = await mount(EventCalendar)
+    width = 800; at("2026-12-15T10:00"); const m = await mount(EventCalendarEx)
     expect(m.el.querySelector("[data-view]")!.getAttribute("data-view")).toBe("grid"); expect(m.text()).toContain("2026년 12월")
     const btns = [...m.el.querySelectorAll("td button")] as HTMLButtonElement[]; expect(btns.length).toBe(2)
     expect(btns[0].getAttribute("aria-label")).toBe("12월 24일 (목), 행사 1개: 예시 행사"); expect(btns[0].getAttribute("aria-pressed")).toBe("true")
@@ -263,18 +269,18 @@ describe("38 행사 달력", () => {
     expect(btns[0].style.minWidth).toBe("44px"); expect(btns[0].style.minHeight).toBe("52px")
   })
   it("폭이 바뀌면 달력↔목록이 바뀐다", async () => {
-    width = 800; at("2026-12-15T10:00"); const m = await mount(EventCalendar); expect(m.el.querySelector("table")).not.toBeNull()
+    width = 800; at("2026-12-15T10:00"); const m = await mount(EventCalendarEx); expect(m.el.querySelector("table")).not.toBeNull()
     width = 390; await act(async () => observers.forEach((o) => o.cb([]))); expect(m.el.querySelector("table")).toBeNull()
     width = 700; await act(async () => observers.forEach((o) => o.cb([]))); expect(m.el.querySelector("table")).not.toBeNull()
-    expect((await mount(EventCalendar, { listBelow: 900 })).el.querySelector("table")).toBeNull()
+    expect((await mount(EventCalendarEx, { listBelow: 900 })).el.querySelector("table")).toBeNull()
   })
   it("오늘이 한국 날짜로 표시", async () => {
     width = 800; at("2026-12-15T08:00") // 뉴욕은 14일
-    const m = await mount(EventCalendar); const cur = m.el.querySelectorAll('[aria-current="date"]'); expect(cur.length).toBe(1); expect(cur[0].textContent).toBe("15")
-    width = 360; const l = await mount(EventCalendar, { events: [{ date: "2026-12-15", title: "오늘 행사" }] }); expect(l.el.querySelector('[aria-current="date"]')!.textContent).toContain("12월 15일 (화) · 오늘")
+    const m = await mount(EventCalendarEx); const cur = m.el.querySelectorAll('[aria-current="date"]'); expect(cur.length).toBe(1); expect(cur[0].textContent).toBe("15")
+    width = 360; const l = await mount(EventCalendarEx, { events: [{ date: "2026-12-15", title: "오늘 행사" }] }); expect(l.el.querySelector('[aria-current="date"]')!.textContent).toContain("12월 15일 (화) · 오늘")
   })
   it("달 넘기기, 행사 없는 달 안내, 해 넘김", async () => {
-    width = 360; at("2026-12-15T10:00"); const m = await mount(EventCalendar)
+    width = 360; at("2026-12-15T10:00"); const m = await mount(EventCalendarEx)
     const [prev, next] = [...m.el.querySelectorAll("button")] as HTMLButtonElement[]
     expect(prev.getAttribute("aria-label")).toBe("지난달"); expect(prev.style.width).toBe("44px"); expect(next.style.height).toBe("44px")
     await click(next); expect(m.text()).toContain("2027년 1월"); expect(m.text()).toContain("이 달에는 행사가 없어요.")
@@ -283,11 +289,11 @@ describe("38 행사 달력", () => {
   it("같은 날 여러 행사, 잘못 적은 날짜는 편집 화면 안내", async () => {
     width = 800; at("2026-12-15T10:00")
     const ev = [{ date: "2026-12-20", title: "가" }, { date: "2026-12-20", title: "나" }, { date: "12월 3일", title: "다" }]
-    const m = await mount(EventCalendar, { events: ev }); expect(m.el.querySelector("td button")!.getAttribute("aria-label")).toBe("12월 20일 (일), 행사 2개: 가, 나")
-    expect((await mount(EventCalendar, { events: ev }, "canvas")).text()).toContain("다의 날짜를 2026-12-24처럼")
+    const m = await mount(EventCalendarEx, { events: ev }); expect(m.el.querySelector("td button")!.getAttribute("aria-label")).toBe("12월 20일 (일), 행사 2개: 가, 나")
+    expect((await mount(EventCalendarEx, { events: ev }, "canvas")).text()).toContain("다의 날짜를 2026-12-24처럼")
   })
   it("편집 화면 타이머 없음, 칸을 모두 비워도 깨지지 않음", async () => {
-    vi.clearAllTimers(); at("2026-12-15T10:00"); await mount(EventCalendar, {}, "canvas"); expect(vi.getTimerCount()).toBe(0)
+    vi.clearAllTimers(); at("2026-12-15T10:00"); await mount(EventCalendarEx, {}, "canvas"); expect(vi.getTimerCount()).toBe(0)
     expect((await mount(EventCalendar, emptied(EventCalendar))).text()).toContain("2026년 12월")
     expect((await mount(EventCalendar, emptied(EventCalendar), "canvas")).text()).toContain("실제 행사")
   })
@@ -383,6 +389,19 @@ describe("39 뽑기 원판", () => {
 })
 
 // ---------------------------------------------------------------- 40
+describe("검수 4번: 처음 값", () => {
+  it("34 일정에 넣기: 처음 날짜가 비어 있고 손님 화면에서는 숨긴다", async () => {
+    at("2026-12-15T10:00"); expect((AddCalendar as any).defaultProps.start).toBe("")
+    expect((await mount(AddCalendar)).el.innerHTML).toBe("")
+    expect((await mount(AddCalendar, {}, "canvas")).text()).toContain("시작을 2026-12-24 18:00처럼")
+  })
+  it("38 행사 달력: 처음 행사가 비어 있고 예시는 편집 화면에서만", async () => {
+    at("2026-12-15T10:00"); expect((EventCalendar as any).defaultProps.events).toEqual([])
+    expect((await mount(EventCalendar)).text()).not.toContain("예시 행사")
+    const c = await mount(EventCalendar, {}, "canvas"); expect(c.text()).toContain("예시 행사"); expect(c.text()).toContain("편집 화면에서만")
+  })
+})
+
 describe("40 도장 모으기", () => {
   const stamped = (el: HTMLElement) => el.querySelectorAll('[data-stamped="1"]').length
   async function enter(el: HTMLElement, code: string) { await typeInto(el.querySelector("input")!, code); await click(el.querySelector('button[type="submit"]')!) }
@@ -401,6 +420,11 @@ describe("40 도장 모으기", () => {
     expect((m.el.querySelector("input") as HTMLInputElement).value).toBe("")
     await m.unmount(); document.body.innerHTML = ""
     expect(stamped((await mount(StampCard)).el)).toBe(1)
+  })
+  it("'하루 하나만'을 끄면 같은 날 여러 번 찍힌다(검수 4번)", async () => {
+    at("2026-12-15T10:00"); const m = await mount(StampCard, { oncePerDay: false })
+    await enter(m.el, "예시123"); await enter(m.el, "예시123"); expect(stamped(m.el)).toBe(2)
+    expect((StampCard as any).defaultProps.oncePerDay).toBe(true)
   })
   it("대소문자는 가리지 않음", async () => { at("2026-12-15T10:00"); const m = await mount(StampCard, { code: "Coffee 7" }); await enter(m.el, "coffee7"); expect(stamped(m.el)).toBe(1) })
   it("하루(한국 날짜)에 하나만", async () => {

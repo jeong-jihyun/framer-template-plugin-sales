@@ -62,7 +62,16 @@ export default function EventCalendar(props) {
         return () => ro.disconnect()
     }, [listBelow])
 
-    const all = (events || [])
+    const given = (events || []).filter((e) => e && String(e.title || "").trim())
+    // 처음 값은 비어 있다. 지어낸 행사가 손님에게 보이지 않게, 예시는 편집 화면에서만 이번 달에 보여 준다.
+    const sample = onCanvas && given.length === 0 && today
+    const source = sample
+        ? [
+              { date: today.slice(0, 8) + "10", title: "예시 행사", text: "편집 화면에서만 보이는 예시예요." },
+              { date: today.slice(0, 8) + "20", title: "예시 행사 2", text: "" },
+          ]
+        : events || []
+    const all = source
         .map((e, i) => ({ date: validDate(e && e.date), title: String((e && e.title) || "").trim(), text: String((e && e.text) || "").trim(), i, raw: e }))
         .filter((e) => e.title)
     const good = all.filter((e) => e.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i))
@@ -211,7 +220,7 @@ export default function EventCalendar(props) {
             ) : (
                 <p style={{ margin: 0, overflowWrap: "anywhere" }}>{emptyText}</p>
             )}
-            {onCanvas && good.length === 0 && <p style={{ margin: "8px 0 0", fontSize: 13 }}>오른쪽 칸에 실제 행사(날짜, 제목, 글)를 넣어 주세요.</p>}
+            {onCanvas && (sample || good.length === 0) && <p style={{ margin: "8px 0 0", fontSize: 13 }}>예시 행사는 편집 화면에서만 보여요. 오른쪽 칸에 실제 행사(날짜, 제목, 글)를 넣어 주세요.</p>}
             {onCanvas && bad.length > 0 && <p style={{ margin: "8px 0 0", fontSize: 13 }}>{bad.map((e) => e.title).join(", ")}의 날짜를 2026-12-24처럼 적어 주세요.</p>}
         </div>
     )
@@ -219,10 +228,7 @@ export default function EventCalendar(props) {
 
 EventCalendar.defaultProps = {
     title: "이달의 행사",
-    events: [
-        { date: "2026-12-24", title: "예시 행사", text: "행사 내용을 적어 주세요." },
-        { date: "2026-12-31", title: "예시 행사 2", text: "" },
-    ],
+    events: [],
     listBelow: 560,
     prevLabel: "지난달",
     nextLabel: "다음 달",
@@ -253,11 +259,8 @@ addPropertyControls(EventCalendar, {
                 text: { type: ControlType.String, title: "글", displayTextArea: true, placeholder: "시간, 장소 등 (없으면 비움)" },
             },
         },
-        defaultValue: [
-            { date: "2026-12-24", title: "예시 행사", text: "행사 내용을 적어 주세요." },
-            { date: "2026-12-31", title: "예시 행사 2", text: "" },
-        ],
-        description: "날짜는 한국 날짜로 적어요.",
+        defaultValue: [],
+        description: "날짜는 한국 날짜로 적어요. 비워 두면 편집 화면에서만 예시가 보여요.",
     },
     listBelow: { type: ControlType.Number, title: "목록으로 바뀌는 폭", defaultValue: 560, min: 320, max: 1000, step: 10, unit: "px", description: "부품 폭이 이보다 좁으면 달력 대신 목록으로 보여요." },
     prevLabel: { type: ControlType.String, title: "지난달 단추 이름", defaultValue: "지난달" },

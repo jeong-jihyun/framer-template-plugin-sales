@@ -38,7 +38,10 @@ export default function SizeGuide(props) {
 
     const u = String(unit || "").trim() || "cm"
     const cols = KEYS.map((k) => ({ k, label: String(props["m" + k] || "").trim() })).filter((c) => c.label)
-    const rows = (sizes || []).filter((r) => r && String(r.name || "").trim())
+    const real = (sizes || []).filter((r) => r && String(r.name || "").trim())
+    // 처음 값은 비어 있다. 지어낸 치수가 손님에게 보이지 않게, 예시는 편집 화면에서만 보여 준다.
+    const sample = onCanvas && !real.length && cols.length > 0
+    const rows = sample ? EXAMPLE : real
     const wide = width >= 120 + cols.length * 96
     const cellText = (r, k) => withUnit(r["v" + k], u) || emptyCell || "—"
     const heading = String(title || "").trim()
@@ -102,6 +105,7 @@ export default function SizeGuide(props) {
         )
     }
 
+    if (!onCanvas && (!cols.length || !rows.length)) return null // 치수가 없으면 손님 화면에는 그리지 않는다
     return (
         <div ref={box} className="lbf-size" data-mode={wide ? "table" : "cards"} style={{ ...style, fontSize: 15, lineHeight: 1.5, ...font, width: "100%", boxSizing: "border-box", minWidth: 0, maxWidth: "100%", overflow: "hidden", background: color, color: textColor, borderRadius: radius }}>
             {heading && <h3 style={{ margin: "0 0 10px", fontSize: "1.1em", overflowWrap: "anywhere" }}>{heading}</h3>}
@@ -113,12 +117,14 @@ export default function SizeGuide(props) {
                 </div>
             )}
             {String(note || "").trim() && <p style={{ margin: "10px 0 0", fontSize: "0.9em", overflowWrap: "anywhere" }}>{String(note).trim()}</p>}
+            {sample ? <div style={{ marginTop: 8, fontSize: 13 }}>예시 치수예요. 편집 화면에서만 보이고, 손님 화면에는 '크기별 치수'를 넣어야 보여요.</div> : null}
             {onCanvas && odd ? <div style={{ marginTop: 8, fontSize: 13 }}>치수 칸에는 48처럼 숫자만 적어 주세요. 단위({u})는 저절로 붙어요.</div> : null}
         </div>
     )
 }
 
-const SIZES = [
+// 편집 화면에서만 보이는 모양 예시(실제 치수가 아님)
+const EXAMPLE = [
     { name: "S", v1: "48", v2: "42", v3: "66", v4: "60", v5: "" },
     { name: "M", v1: "51", v2: "44", v3: "69", v4: "61", v5: "" },
     { name: "L", v1: "54", v2: "46", v3: "72", v4: "62", v5: "" },
@@ -132,7 +138,7 @@ SizeGuide.defaultProps = {
     m3: "총 길이",
     m4: "소매 길이",
     m5: "",
-    sizes: SIZES,
+    sizes: [],
     sizeHeader: "크기",
     howTo: "옷을 평평하게 펼쳐 놓고 잰 길이예요. 단면은 겨드랑이 아래 한쪽 끝에서 다른 쪽 끝까지예요.",
     howImage: "",
@@ -148,8 +154,8 @@ SizeGuide.defaultProps = {
     radius: 12,
 }
 
-const measure = (n, v) => ({ type: ControlType.String, title: `잴 곳 ${n}`, defaultValue: v, placeholder: "예: 가슴 단면 (비우면 안 보임)" })
-const num = (n) => ({ type: ControlType.String, title: `잴 곳 ${n} 치수`, placeholder: "숫자만, 예: 48" })
+const measure = (n, v) => ({ type: ControlType.String as const, title: `잴 곳 ${n}`, defaultValue: v, placeholder: "예: 가슴 단면 (비우면 안 보임)" })
+const num = (n) => ({ type: ControlType.String as const, title: `잴 곳 ${n} 치수`, placeholder: "숫자만, 예: 48" })
 addPropertyControls(SizeGuide, {
     title: { type: ControlType.String, title: "제목", defaultValue: "크기표", placeholder: "비우면 안 보임" },
     unit: { type: ControlType.String, title: "단위", defaultValue: "cm", description: "숫자 칸마다 저절로 붙어요. 비우면 cm." },
@@ -167,7 +173,7 @@ addPropertyControls(SizeGuide, {
             type: ControlType.Object,
             controls: { name: { type: ControlType.String, title: "크기 이름", placeholder: "예: M, 95, 260" }, v1: num(1), v2: num(2), v3: num(3), v4: num(4), v5: num(5) },
         },
-        defaultValue: SIZES,
+        defaultValue: [],
     },
     sizeHeader: { type: ControlType.String, title: "첫 칸 제목", defaultValue: "크기" },
     howTo: { type: ControlType.String, title: "재는 법", defaultValue: "옷을 평평하게 펼쳐 놓고 잰 길이예요. 단면은 겨드랑이 아래 한쪽 끝에서 다른 쪽 끝까지예요.", displayTextArea: true },

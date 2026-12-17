@@ -133,7 +133,7 @@ BusyChart.defaultProps = {
     padding: 16,
 }
 
-const day = (title) => ({ type: ControlType.String, title, defaultValue: "", placeholder: "1,2,3,4,5,4,3,2,2,3,2,1" })
+const day = (title) => ({ type: ControlType.String as const, title, defaultValue: "", placeholder: "1,2,3,4,5,4,3,2,2,3,2,1" })
 addPropertyControls(BusyChart, {
     title: { type: ControlType.String, title: "제목", defaultValue: "지금 붐비는 정도", description: "비우면 제목 없이 보여요." },
     startHour: { type: ControlType.Number, title: "첫 시간", defaultValue: 10, min: 0, max: 23, step: 1, displayStepper: true, description: "요일 칸의 첫 값이 이 시간(0~23시)부터 한 시간씩이에요." },

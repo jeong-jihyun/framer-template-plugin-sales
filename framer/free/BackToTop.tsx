@@ -63,7 +63,7 @@ export default function BackToTop(props) {
         }
         moveFocusToTop(targetId)
     }
-    const side = position === "left" ? "left" : "right"
+    const side = position === "right" ? "right" : "left"
 
     return (
         <div className="lbf-top" style={{ ...style, display: "inline-block" }}>
@@ -108,7 +108,7 @@ BackToTop.defaultProps = {
     label: "맨 위로",
     showLabel: false,
     showAfter: 400,
-    position: "right",
+    position: "left",
     targetId: "",
     color: "#24281C",
     textColor: "#FFFFFF",
@@ -119,7 +119,7 @@ addPropertyControls(BackToTop, {
     label: { type: ControlType.String, title: "단추 이름", defaultValue: "맨 위로", description: "글을 숨겨도 화면 읽기 프로그램이 이 이름을 읽어 줘요." },
     showLabel: { type: ControlType.Boolean, title: "글 보이기", defaultValue: false, enabledTitle: "보임", disabledTitle: "화살표만" },
     showAfter: { type: ControlType.Number, title: "나타날 위치", defaultValue: 400, min: 0, max: 5000, step: 50, unit: "px", description: "이만큼 내려가면 나타나요." },
-    position: { type: ControlType.Enum, title: "자리", options: ["right", "left"], optionTitles: ["오른쪽 아래", "왼쪽 아래"], defaultValue: "right", displaySegmentedControl: true },
+    position: { type: ControlType.Enum, title: "자리", options: ["left", "right"], optionTitles: ["왼쪽 아래", "오른쪽 아래"], defaultValue: "left", displaySegmentedControl: true, description: "30번 떠 있는 문의 단추는 오른쪽 아래에 붙어요. 함께 쓰면 왼쪽에 두세요." },
     targetId: { type: ControlType.String, title: "선택이 갈 곳", placeholder: "비우면 페이지 맨 처음", description: "맨 위 메뉴 등에 붙인 아이디(id)를 적으면 그곳으로 키보드 선택이 가요." },
     font: { type: ControlType.Font, title: "글꼴", controls: "extended", defaultFontType: "sans-serif" },
     color: { type: ControlType.Color, title: "단추 색", defaultValue: "#24281C" },
