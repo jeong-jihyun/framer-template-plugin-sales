@@ -216,6 +216,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 /* 손님용 상점 */
 .store-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) max(var(--gutter), calc((100% - 1120px) / 2 + var(--gutter))) 4px; background: var(--yellow); }
 .store-top nav { display: flex; gap: clamp(12px, 4vw, 32px); font-weight: 600; } .store-top a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; }
+.own-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px max(var(--gutter), calc((100% - 1120px) / 2 + var(--gutter))); background: var(--lime); color: var(--lime-ink); font-size: .9375rem; font-weight: 600; } .own-bar .btn { width: auto; min-height: 44px; padding: 4px 16px; background: #fff; font-size: 1rem; white-space: nowrap; }
 .store .main { max-width: 1120px; padding: 0 var(--gutter) 64px; grid-area: auto; } .store .head { margin: 0 calc(50% - 50vw) 72px; padding: 16px max(var(--gutter), calc(50vw - 560px + var(--gutter))) 14px; border-radius: 0; }
 .store { overflow-x: clip; } .store .head h1 { font-size: clamp(1.9rem, 4.6vw, 3.4rem); line-height: 1.22; letter-spacing: -.035em; text-wrap: balance; } .store-lead { max-width: 38em; margin-top: 10px; font-size: 1.0625rem; }
 .anchor { scroll-margin-top: 16px; } .gap-b { margin-bottom: 24px; }

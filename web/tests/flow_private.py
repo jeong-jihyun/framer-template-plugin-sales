@@ -21,5 +21,9 @@ with sync_playwright() as p:
     def login(mail): 
         q=b.new_context().new_page(); q.goto(U+"/login"); q.fill("#email",mail); q.click("button.btn"); q.fill("#code","123456"); return q
     o=login("owner@example.com"); o.wait_for_url(U+"/admin"); ok("주인은 /login으로 들어감", o.locator(".nav .tab").count()==5)
-    x=login("someone@example.com"); x.wait_for_url(U+"/maker"); ok("아무나 로그인하면 제작자 안내로", True); x.goto(U+"/admin/sales"); ok("관리 화면으로 못 감", x.url==U+"/maker")
+    for w in (320,390,890,1280):
+        o.set_viewport_size({"width":w,"height":800}); o.goto(U+"/"); k=o.locator(".own-bar a"); r=k.bounding_box()
+        ok(f"주인에게 관리 버튼 {w}px", k.count()==1 and r["height"]>=44 and o.evaluate("document.documentElement.scrollWidth<=innerWidth")); o.screenshot(path=f"/tmp/own{w}.png")
+    k.click(); o.wait_for_url(U+"/admin"); ok("버튼으로 관리 화면 열림", True)
+    x=login("someone@example.com"); x.wait_for_url(U+"/maker"); ok("아무나 로그인하면 제작자 안내로", True); x.goto(U+"/"); ok("주인이 아니면 버튼 없음", "/admin" not in x.content() and "관리 화면 열기" not in x.content()); x.goto(U+"/admin/sales"); ok("관리 화면으로 못 감", x.url==U+"/maker")
 print("실패",bad) if bad else print("모두 통과"); sys.exit(bool(bad))
