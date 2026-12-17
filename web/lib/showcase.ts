@@ -3,3 +3,5 @@
 export const NEXT_UP = ["병원", "부동산", "AI 서비스 소개", "온라인 강의", "고객 리뷰 플러그인"];
 export const TOPICS = ["구매 전 질문", "사용 방법", "환불", "제작 요청", "기타"] as const;
 export type Topic = (typeof TOPICS)[number];
+/** 맡겨서 만들기 시작가. 첫 화면에만 쓴다. 실제 금액은 의뢰마다 견적으로 정한다. */
+export const MAKE_FROM = "50만 원부터";
