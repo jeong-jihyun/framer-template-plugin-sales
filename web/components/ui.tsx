@@ -8,17 +8,13 @@ export function LightCell({ v }: { v: Light }) {
   return <span className={`light ${v}`} title={WORD[v]}><Icon name={v} size={16} /><span className="sr">{WORD[v]}</span></span>;
 }
 
-/** 모든 화면이 함께 쓰는 노란 머리 영역 */
+/** 모든 화면이 함께 쓰는 짙은 머리 영역 */
 export function PageHead({ title, note, back, children }: { title: string; note?: string; back?: { href: string; label: string }; children?: React.ReactNode }) {
   return (
     <header className="head">
       {back && <Link className="back" href={back.href}><Icon name="back" size={18} /><span>{back.label}</span></Link>}
       <div className="head-row"><h1>{title}</h1>{note && <p>{note}</p>}</div>
       {children}
-      <svg className="wave" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
-        <path className="wave-back" d="M-180 0V60C-49 60 49 38 180 38C311 38 409 60 540 60C671 60 769 38 900 38C1031 38 1129 60 1260 60C1391 60 1489 38 1620 38V0Z" />
-        <path d="M0 0V6C131 6 229 28 360 28C491 28 589 6 720 6C851 6 949 28 1080 28C1211 28 1309 6 1440 6V0Z" />
-      </svg>
     </header>
   );
 }
