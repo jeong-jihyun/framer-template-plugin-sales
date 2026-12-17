@@ -9,4 +9,4 @@ export const metadata: Metadata = {
   openGraph: { siteName: "판짜기공방", locale: "ko_KR", images: ["/covers/cafe.webp"] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0E2238" };
-export default function RootLayout({ children }: { children: React.ReactNode }) { return <html lang="ko"><body>{children}</body></html>; }
+export default function RootLayout({ children }: { children: React.ReactNode }) { return <html lang="ko" data-scroll-behavior="smooth"><body>{children}</body></html>; }

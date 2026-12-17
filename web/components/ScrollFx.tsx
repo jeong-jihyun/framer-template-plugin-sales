@@ -13,16 +13,15 @@ export function ScrollFx() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     if (calm.matches || !("IntersectionObserver" in window)) return;
     const all = [...document.querySelectorAll<HTMLElement>(PICK)].filter((e) => !e.parentElement?.closest(PICK));
-    const eye = new IntersectionObserver((seen) => { for (const s of seen) {
-      const e = s.target as HTMLElement;
-      e.dataset.see = s.isIntersecting ? "in" : s.boundingClientRect.top > 0 ? "below" : "above";
-    } });
+    // 나타나기는 화면 안으로 조금 들어왔을 때, 감추기는 화면을 완전히 벗어났을 때만. 보이는 도중에 사라지지 않는다.
+    const show = new IntersectionObserver((seen) => { for (const s of seen) { const e = s.target as HTMLElement; if (s.isIntersecting && e.dataset.see) e.dataset.see = "in"; } }, { rootMargin: "0px 0px -8% 0px" });
+    const hide = new IntersectionObserver((seen) => { for (const s of seen) if (!s.isIntersecting) (s.target as HTMLElement).dataset.see = s.boundingClientRect.top > 0 ? "below" : "above"; });
     for (const e of all) {
       let n = 0, p = e.previousElementSibling as HTMLElement | null;
       while (p && p.offsetTop === e.offsetTop) { n++; p = p.previousElementSibling as HTMLElement | null; }
-      e.style.setProperty("--turn", String(n)); eye.observe(e);
+      e.style.setProperty("--turn", String(n)); hide.observe(e); show.observe(e);
     }
-    const stop = () => { eye.disconnect(); for (const e of all) delete e.dataset.see; };
+    const stop = () => { show.disconnect(); hide.disconnect(); for (const e of all) delete e.dataset.see; };
     calm.addEventListener("change", stop);
     return () => { calm.removeEventListener("change", stop); stop(); };
   }, [path]);
