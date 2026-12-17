@@ -320,3 +320,7 @@ a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14p
   [data-see="below"], [data-see="above"] { opacity: 0; transition: none; will-change: opacity, transform; } [data-see="below"] { transform: translateY(28px); } [data-see="above"] { transform: translateY(-16px); }
   @supports (animation-timeline: scroll()) { .hero img { animation: hero-drift linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } @keyframes hero-drift { to { transform: translateY(16%); } } }
 }
+/* 주인에게만 보이는 줄: 바탕 없이 사진 위에 얹는다. 사진 머리가 없는 화면에서는 위의 기본 띠를 그대로 쓴다. */
+.own-bar:has(+ main .hero), .own-bar:has(+ main .head) { position: relative; z-index: 2; height: 60px; margin-bottom: -60px; background: none; color: #fff; }
+.own-bar:has(+ main .hero) .btn, .own-bar:has(+ main .head) .btn { background: #0e2238b3; border: 1px solid #ffffffa6; color: #fff; }
+.own-bar + main .hero { padding-top: 88px; } .own-bar + main .head { padding-top: 76px; }
