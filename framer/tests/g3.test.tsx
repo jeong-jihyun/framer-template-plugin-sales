@@ -116,6 +116,8 @@ describe("22 별점 요약", () => {
     expect((await mount(RatingSummary, { ...ok, sourceUrl: "네이버" })).el.innerHTML).toBe("")
   })
   it("점수나 개수가 비어도 보이지 않음, 편집 화면은 채울 칸 안내", async () => {
+    const bar = async (score: number) => Number((await mount(RatingSummary, { ...ok, score })).el.querySelector("clipPath rect")!.getAttribute("width"))
+    expect(await bar(3)).toBe(78); expect(await bar(5)).toBe(130); expect(await bar(4.5)).toBe(116) // 별은 앞에서부터 차고 마지막 별만 일부
     expect((await mount(RatingSummary, { ...ok, score: 0 })).el.innerHTML).toBe("")
     expect((await mount(RatingSummary, { ...ok, count: 0 })).el.innerHTML).toBe("")
     expect((await mount(RatingSummary, { ...ok, score: 7 })).el.innerHTML).toBe("")

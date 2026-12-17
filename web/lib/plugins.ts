@@ -29,6 +29,14 @@ export function billOf(slugs: string[], c: Catalog): Bill {
   return { picked: list.map(({ slug, name, price }) => ({ slug, name, price })), sum, total: sum - saved, monthly: Math.max(0, ...list.map((p) => p.monthly)), pack };
 }
 
+/** 이름, 소개, 하는 일에서 낱말을 모두 찾는다. 이름에 들어 있는 것이 먼저 나온다. */
+export function findPlugins<T extends Plugin>(list: T[], q: string, field: string): T[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), flat = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+  const hit = list.filter((p) => (!field || p.fields.includes(field)) && words.every((w) => flat([p.name, p.summary, p.detail, ...p.does].join(" ")).includes(w)));
+  const first = (p: T) => Number(words.length > 0 && words.every((w) => flat(p.name).includes(w)));
+  return words.length ? [...hit].sort((a, b) => first(b) - first(a)) : hit;
+}
+
 export type PluginText = { name: string; price: string; monthly: string; summary: string; detail: string; does: string; todo: string; vendor_cost: string; note: string; src_url: string; basis: string };
 const len = (s: string) => [...s.trim()].length;
 export const toWon = (s: string) => (/^\d{1,9}$/.test(s.replace(/[,\s원]/g, "")) ? Number(s.replace(/[,\s원]/g, "")) : NaN);

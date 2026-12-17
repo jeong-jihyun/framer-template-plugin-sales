@@ -16,5 +16,3 @@ export function PackCard({ pack, plugins, title, after }: { pack: Pack; plugins:
     {after && <p className="meta">{after}</p>}
     <Link className="btn" href={`/order?pack=${encodeURIComponent(pack.field)}`}>이대로 의뢰하기</Link></section>;
 }
-/** 플러그인 카드 목록. 상점 첫 화면과 플러그인 화면이 함께 쓴다. */
-export const PlugList = ({ list }: { list: Plugin[] }) => <ul className="plug-list">{list.map((p) => <li key={p.slug}><Link className="card plug" href={`/plugins/${p.slug}`}><PluginIcon slug={p.slug} /><span className="plug-text"><b>{p.name}</b><span>{p.summary}</span><span className="meta">{p.fields.slice(0, 4).join(", ")}{p.fields.length > 4 ? ` 외\u00a0${p.fields.length - 4}` : ""}</span></span><b className={p.price ? "plug-price" : "plug-price free"}>{p.price ? won(p.price) : "무료"}</b></Link></li>)}</ul>;

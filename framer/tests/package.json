@@ -5,7 +5,8 @@
   "scripts": {
     "test": "TZ=America/New_York vitest run",
     "types": "tsc -p tsconfig.json",
-    "width": "node width.mjs"
+    "width": "node width.mjs",
+    "demo": "node ../demo/build.mjs"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FREE_ART } from "./freeArt";
 // 앱스토어처럼 보이는 플러그인 그림. 직접 그린 것이며 네이버, 카카오 같은 회사 로고는 쓰지 않는다.
 const Y = "#FFE57A", INK = "#24281C", W = "#fff", G = "#3D5A12", L = "#DFF3AE", O = "#E8710A";
 const line = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -18,6 +19,6 @@ const ART: Record<string, [string, string, ReactNode]> = {
 const PUZZLE = <path d="M14 24a3 3 0 0 1 3-3h8c-2-7 3-10 7-10s9 3 7 10h8a3 3 0 0 1 3 3v8c-7-2-10 3-10 7s3 9 10 7v5a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill={W} />;
 const BACK = [["#86B233", "#5E8A1E"], ["#FF9A45", "#E8710A"], ["#3B4130", "#24281C"]];
 export function PluginIcon({ slug, size = 64 }: { slug: string; size?: number }) {
-  const b = BACK[[...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % BACK.length], [from, to, art] = ART[slug] ?? [b[0], b[1], PUZZLE];
+  const b = BACK[[...slug].reduce((n, c) => n + c.charCodeAt(0), 0) % BACK.length], [from, to, art] = ART[slug] ?? FREE_ART[slug] ?? [b[0], b[1], PUZZLE];
   return <span className="app-icon" aria-hidden="true" style={{ width: size, height: size, background: `linear-gradient(160deg, ${from}, ${to})` }}><svg viewBox="0 0 64 64" width="100%" height="100%">{art}</svg></span>;
 }

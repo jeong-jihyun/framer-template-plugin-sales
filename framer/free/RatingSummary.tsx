@@ -12,22 +12,24 @@ const fill = (tpl, map) => Object.keys(map).reduce((t, k) => t.split(`{${k}}`).j
 
 // 별 다섯 개. 점수만큼 앞에서부터 채운다(그림일 뿐이고 글로도 점수를 적는다).
 function Stars({ score, on, off, size }) {
-    const id = "lbf-star-" + Math.round(score * 100)
-    const pct = Math.max(0, Math.min(100, (score / 5) * 100))
+    const v = Math.max(0, Math.min(5, Number(score) || 0)), whole = Math.floor(v)
+    const id = "lbf-star-" + Math.round(v * 100)
+    const width = whole * 26 + (v > whole ? 2.5 + (v - whole) * 19 : 0) // 다 찬 별 + 마지막 별의 일부
     const star = "M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"
     return (
         <svg width={size * 5 + 8} height={size} viewBox="0 0 128 24" aria-hidden="true" style={{ flex: "none", display: "block" }}>
             <defs>
-                <linearGradient id={id}>
-                    <stop offset={pct + "%"} stopColor={on} />
-                    <stop offset={pct + "%"} stopColor={off} />
-                </linearGradient>
+                <clipPath id={id}>
+                    <rect x="0" y="0" width={width} height="24" />
+                </clipPath>
             </defs>
-            <g fill={`url(#${id})`}>
-                {[0, 1, 2, 3, 4].map((i) => (
-                    <path key={i} d={star} transform={`translate(${i * 26} 0)`} />
-                ))}
-            </g>
+            {[off, on].map((c, n) => (
+                <g key={n} fill={c} clipPath={n ? `url(#${id})` : undefined}>
+                    {[0, 1, 2, 3, 4].map((i) => (
+                        <path key={i} d={star} transform={`translate(${i * 26} 0)`} />
+                    ))}
+                </g>
+            ))}
         </svg>
     )
 }

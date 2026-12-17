@@ -1,17 +1,22 @@
 import "server-only";
 import { cache } from "react";
-import seed from "@/supabase/plugins.seed.json";
+import free from "@/supabase/free.seed.json";
+import paid from "@/supabase/plugins.seed.json";
 import type { Catalog, Pack, Plugin } from "./plugins";
 import { anon } from "./store";
 import { supabaseServer } from "./supabase/server";
+
+const seed = { plugins: [...paid.plugins, ...free], packages: paid.packages };
 
 /** 손님용. 읽지 못하면 null. */
 export const publicCatalog = cache(async (): Promise<Catalog | null> => {
   const { data, error } = await anon().rpc("bench_plugin_list");
   if (error) { console.error("bench_plugin_list", error.message); return null; }
-  const c = data as Catalog;
+  const { parts, ...c } = data as Catalog & { parts?: number };
   // 아직 주인이 관리 화면을 연 적이 없으면 처음 자료를 그대로 보여 준다.
-  return c.plugins.length || c.packages.length ? c : { plugins: seed.plugins.map(({ basis: _, ...x }) => x) as Plugin[], packages: seed.packages };
+  // 무료 부품도 아직 DB에 없으면(parts 0) 파일의 것을 이어 붙인다. 숨긴 것은 개수에 들어가므로 다시 나타나지 않는다.
+  if (c.plugins.length || c.packages.length) return parts === 0 ? { ...c, plugins: [...c.plugins, ...(free as unknown as Plugin[])] } : c;
+  return { plugins: seed.plugins.map(({ basis: _, ...x }) => x) as unknown as Plugin[], packages: seed.packages };
 });
 export type OwnPlugin = Plugin & { id: string; shown: boolean; basis: string };
 /** 판매자용. 본인 줄만 읽힌다. */
@@ -26,6 +31,11 @@ export async function ownCatalog(again = false): Promise<{ plugins: OwnPlugin[];
     const b = await sb.from("bench_packages").upsert(seed.packages.map((x, sort) => ({ ...x, sort })), { onConflict: "user_id,field", ignoreDuplicates: true });
     if (a.error || b.error) console.error("seed plugins", (a.error ?? b.error)!.message);
     return ownCatalog(true);
+  }
+  // 무료 부품이 하나도 없으면 60개를 한 번 넣는다.
+  if (!again && !p.data.some((x) => x.demo.startsWith("/parts/"))) {
+    const { error } = await sb.from("bench_plugins").upsert(free.map(({ basis: _, ...x }, i) => ({ ...x, sort: 10 + i })), { onConflict: "user_id,slug", ignoreDuplicates: true });
+    if (error) console.error("seed free", error.message); else return ownCatalog(true);
   }
   return { plugins: p.data as OwnPlugin[], packages: k.data as Pack[] };
 }
