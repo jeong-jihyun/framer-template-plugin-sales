@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { PluginIcon } from "@/components/PluginIcon";
 import { won } from "@/lib/order";
 import { openPack, type Pack, type Plugin } from "@/lib/plugins";
 /** 업종별 추천 묶음. 값, 유료와 무료 목록을 나눠 보여 준다. */
 export function PackCard({ pack, plugins, title, after }: { pack: Pack; plugins: Plugin[]; title: string; after?: string }) {
   const o = openPack(pack, plugins);
   if (!o) return null;
-  const row = (p: Plugin) => <li key={p.slug}><Link href={`/plugins/${p.slug}`}><b>{p.name}</b><span className="meta">{p.summary}</span></Link><span>{p.price ? won(p.price) : "무료"}</span></li>;
+  const row = (p: Plugin) => <li key={p.slug}><PluginIcon slug={p.slug} size={44} /><Link href={`/plugins/${p.slug}`}><b>{p.name}</b><span className="meta">{p.summary}</span></Link><span>{p.price ? won(p.price) : "무료"}</span></li>;
   return <section className="card pack"><h2>{title}</h2>
     <p className="price"><span>{o.paid.length ? "한꺼번에 달면" : "플러그인 값"}</span><b>{o.price ? won(o.price) : "0원"}</b></p>
     {o.saved > 0 && <p>따로 달면 {won(o.apart)}이에요. 함께 하면 <b>{won(o.saved)}</b> 덜 내요.</p>}
