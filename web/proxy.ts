@@ -5,7 +5,11 @@ import { SB_KEY, SB_URL } from "@/lib/supabase/env";
 /** 로그인 시간이 지나면 새 쿠키로 갈아 준다. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return response;
+  const signed = request.cookies.getAll().some((c) => c.name.startsWith("sb-")), inside = /^\/(admin|evidence)(\/|$)/.test(request.nextUrl.pathname);
+  // 관리 화면은 진짜로 로그인한 사람이 아니면 없는 쪽으로 답한다. 있다는 것도 알리지 않는다. 주인과 제작자는 /login으로 들어온다.
+  const hide = () => NextResponse.rewrite(new URL("/no-such-page", request.url));
+  if (!signed && inside) return hide();
+  if (!signed) return response;
   const sb = createServerClient(SB_URL, SB_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -16,7 +20,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await sb.auth.getClaims();
+  const { data } = await sb.auth.getClaims();
+  if (inside && !data?.claims) return hide();
   return response;
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|icon.svg|.*\\.(?:png|webp|woff2)$).*)"] };

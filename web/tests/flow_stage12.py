@@ -10,9 +10,9 @@ with sync_playwright() as p:
     go("/"); ok("상점: 템플릿 3개와 플러그인 6개", g.locator(".goods").count()==3 and g.locator(".plug").count()==6); ok("옛 그림 그대로", g.locator(".goods img").first.get_attribute("src")=="/covers/cafe.webp")
     for a,z in (("booking","booking"),("calculator","calculator"),("order","card-pay")): go("/t/"+a); ok(f"옛 주소 {a} 이어짐", g.url==U+"/plugins/"+z)
     go("/plugins/booking"); t=g.locator("main").inner_text(); ok("예약 신청: 견본·값·달마다 없음", "50,000원" in t and "달마다 내는 돈은 없어요" in t and "0원이고" not in t and "전용 설정 주소" not in t and g.frame_locator("iframe").locator("body").inner_text()!="")
-    go("/t/cafe"); ok("카페 화면: 예정가와 묶음", "$39~$79" in g.locator(".buy").inner_text() and "450,000원" in g.locator(".pack").inner_text()); g.get_by_text("이런 것으로 만들어 주세요").click(); g.wait_for_url("**/order?**"); ok("의뢰서에 이어짐", g.input_value("#like")=="모퉁이 커피")
+    go("/t/cafe"); ok("카페 화면: 예정가와 묶음", "59,000원" in g.locator(".buy").inner_text() and "450,000원" in g.locator(".pack").inner_text()); g.get_by_text("이런 것으로 만들어 주세요").click(); g.wait_for_url("**/order?**"); ok("의뢰서에 이어짐", g.input_value("#like")=="모퉁이 커피")
     go("/ask?t=booking"); ok("문의에 플러그인 이름", "예약 신청" in g.locator("select").first.locator("option:checked").inner_text())
-    go("/admin/items"); ok("로그인 전 예시에도 다섯 단추", g.locator(".goods-nav a").count()==5)
+    ok("로그인 전에는 관리 화면이 없음", g.goto(U+"/admin/items").status==404)
     go("/login"); g.fill("#email","s12@example.com"); g.click("button.btn"); g.fill("#code","123456"); g.wait_for_url(U+"/admin")
     go("/admin/items"); ok("단추와 개수", g.locator(".goods-nav").inner_text().split("\n")==["템플릿 3","플러그인 70","추천 묶음 7","가맹점 0","제작자 0"]); ok("템플릿 3개가 견본으로 보임", g.locator(".item-card").count()==3 and g.locator(".item-card .chip").all_inner_texts()==["견본으로 보임"]*3); g.screenshot(path=D+"/items.png",full_page=True)
     for n,w in (("플러그인","플러그인 새로 등록하기"),("추천 묶음","업종 묶음 더하기"),("가맹점","가맹점 새로 만들기"),("템플릿","템플릿 새로 등록하기")):
