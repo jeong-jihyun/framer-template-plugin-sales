@@ -1,7 +1,7 @@
 /* 색: 남색과 흰색 (2026-12-17 사용자 결정. 그전은 흰색 70 · 노랑 20 · 연두 10)
-   --yellow 이름은 그대로 두고 값만 바꿨다: 옅은 파랑 = 머리 영역과 지금 있는 메뉴. --main = 누르는 버튼, --navy = 짙은 바탕, 연두 = '통과' */
+   --yellow 이름은 그대로 두고 값만 바꿨다: 옅은 파랑 = 머리 영역과 지금 있는 메뉴. --main = 누르는 버튼, --navy = 짙은 바탕. 녹색은 쓰지 않는다: --lime 이름은 남았지만 값은 '통과'와 판매에 쓰는 조금 진한 파랑 */
 :root {
-  --navy: #0E2238; --main: #1B5CC8; --yellow: #E1EBF7; --yellow-soft: #EEF4FB; --lime: #D8F0E2; --lime-ink: #14533A;
+  --navy: #0E2238; --main: #1B5CC8; --yellow: #E1EBF7; --yellow-soft: #EEF4FB; --lime: #D3E3F8; --lime-ink: #12427F;
   --bg: #fff; --ink: #14212F; --muted: #52606E; --line: #DFE6EE; --gray: #EFF3F7;
   --orange: #E8710A; --orange-ink: #A34A00; --orange-bg: #FFE9D6; --danger: #B23227;
   color-scheme: only light;
@@ -207,7 +207,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 }
 
 /* 견본 화면 */
-.demo-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px clamp(18px, 5vw, 72px); background: #24281C; color: #fff; font: 400 .9375rem/1.5 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; }
+.demo-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 14px clamp(18px, 5vw, 72px); background: #14212F; color: #fff; font: 400 .9375rem/1.5 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: 0; }
 .demo-note a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .pd { display: flex; flex-direction: column; min-height: 100vh; } .pd main { flex: 1; display: grid; gap: 28px; align-content: center; width: 100%; max-width: 1080px; margin: 0 auto; padding: 40px 20px; }
 .pd h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); letter-spacing: -.03em; } .pd h1 + p { margin-top: 10px; font-size: 1.125rem; }
@@ -244,7 +244,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 .steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: .875rem; line-height: 1.3; color: var(--muted); }
 .steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; } .steps li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; background: var(--gray); font-weight: 700; }
 .steps li + li::before { content: ""; position: absolute; top: 16px; right: 50%; width: 100%; height: 3px; background: var(--gray); } .steps .past + li::before { background: var(--lime); }
-.steps .past > span { background: var(--lime); color: var(--lime-ink); } .steps .now { color: var(--ink); font-weight: 700; } .steps .now > span { background: var(--yellow); }
+.steps .past > span { background: var(--lime); color: var(--lime-ink); } .steps .now { color: var(--ink); font-weight: 700; } .steps .now > span { background: var(--main); color: #fff; }
 @media (max-width: 560px) { .steps { font-size: .8125rem; } .steps li > span { width: 30px; height: 30px; } .steps li + li::before { top: 14px; } .steps li:not(.now) { font-size: 0; gap: 0; } .steps li:not(.now) > span { font-size: .8125rem; } .steps .now { white-space: nowrap; } }
 .card .steps { margin: 4px 0; }
 .tests { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; } .tests li { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); } .tests p { font-weight: 600; } .tests .btn { min-height: 48px; }
@@ -267,9 +267,9 @@ dt { color: var(--muted); } dd { margin: 0; }
 /* 플러그인 조각(/w), 가맹점 주문서와 관리 */
 .w { max-width: 100%; } .w-btn { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 22px; border: 0; border-radius: 14px; background: var(--wc); color: var(--wt); font-size: 1.0625rem; font-weight: 700; text-align: center; cursor: pointer; } .w-demo summary { list-style: none; } .w-demo summary::-webkit-details-marker { display: none; } .w-demo p { padding: 10px 4px 0; font-size: .9375rem; }
 .w-off { padding: 16px; border: 1px dashed #9DABBA; border-radius: 12px; background: #fff; color: var(--muted); font-size: .9375rem; }
-.w-map { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; } .w-kakao, .w-sketch { height: 300px; } .w-sketch { display: grid; place-items: center; background: linear-gradient(#fff 8px, transparent 8px) 0 0 / 100% 74px, linear-gradient(90deg, #fff 10px, transparent 10px) 0 0 / 112px 100%, #E6EADC; } .w-sketch i, .w-sketch span { grid-area: 1 / 1; } .w-sketch i { width: 30px; height: 30px; border-radius: 99px 99px 99px 0; background: var(--orange); transform: rotate(-45deg); } .w-sketch span { margin-top: 74px; padding: 2px 10px; border-radius: 99px; background: #fff; font-size: .875rem; }
+.w-map { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; } .w-kakao, .w-sketch { height: 300px; } .w-sketch { display: grid; place-items: center; background: linear-gradient(#fff 8px, transparent 8px) 0 0 / 100% 74px, linear-gradient(90deg, #fff 10px, transparent 10px) 0 0 / 112px 100%, #E2E9F1; } .w-sketch i, .w-sketch span { grid-area: 1 / 1; } .w-sketch i { width: 30px; height: 30px; border-radius: 99px 99px 99px 0; background: var(--orange); transform: rotate(-45deg); } .w-sketch span { margin-top: 74px; padding: 2px 10px; border-radius: 99px; background: #fff; font-size: .875rem; }
 .w-addr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; } .w-addr p { display: grid; flex: 1 1 180px; } .w-addr > a, .w-addr > details { flex: 1 1 130px; } .w-copy { flex: 1 1 100px; }
-.w-video { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #2E3A2A; color: #fff; font: inherit; cursor: pointer; } .w-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .w-play { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 99px; background: #fff; color: #24281C; } .w-video b { position: absolute; inset: auto 0 0; padding: 28px 16px 14px; background: linear-gradient(transparent, #000a); text-align: left; }
+.w-video { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #22354A; color: #fff; font: inherit; cursor: pointer; } .w-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .w-play { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 99px; background: #fff; color: #14212F; } .w-video b { position: absolute; inset: auto 0 0; padding: 28px 16px 14px; background: linear-gradient(transparent, #000a); text-align: left; }
 .picks li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); } .picks li > span:first-child { display: grid; min-width: 0; } .count { display: flex; flex: none; align-items: center; gap: 4px; } .count button { width: 48px; height: 48px; border: 1px solid #9DABBA; border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 1.375rem; cursor: pointer; } .count button:disabled { opacity: .4; } .count output { width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .trail { display: grid; margin: 14px 0 0; padding: 0; list-style: none; } .trail li { position: relative; display: grid; padding: 0 0 18px 26px; } .trail li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 12px; border-radius: 99px; background: var(--gray); } .trail li:first-child::before { background: var(--lime-ink); } .trail li + li::after { content: ""; position: absolute; left: 7px; bottom: calc(100% - 4px); height: calc(100% - 20px); width: 2px; background: var(--line); }
 #items:focus { outline: 0; }
@@ -285,7 +285,7 @@ dt { color: var(--muted); } dd { margin: 0; }
 /* 앱스토어처럼: 그림, 글, 값 */
 .app-icon { display: block; flex: none; overflow: hidden; border-radius: 24%; box-shadow: 0 0 0 1px rgb(36 40 28 / .1), 0 2px 6px rgb(36 40 28 / .14); } .app-icon svg { display: block; }
 a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-content: start; } .plug-text { display: grid; gap: 4px; align-content: start; min-width: 0; } .plug-text b { font-size: 1.125rem; }
-.plug-price { grid-column: 2; justify-self: start; margin-top: 6px; padding: 5px 14px; border-radius: 999px; background: var(--yellow); color: var(--ink); } .plug-price.free { background: var(--lime); color: var(--lime-ink); }
+.plug-price { grid-column: 2; justify-self: start; margin-top: 6px; padding: 5px 14px; border-radius: 999px; background: var(--yellow); color: var(--ink); } .plug-price.free { background: #fff; box-shadow: inset 0 0 0 1px #9DABBA; }
 .pack-list li > a { flex: 1 1 0; }
 .plug-find { display: grid; gap: 12px; margin-bottom: 14px; } .plug-find + .filters { margin-bottom: 16px; } @media (min-width: 600px) { .plug-find { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } } .btn.more { display: flex; width: fit-content; margin: 20px auto 0; text-align: center; } button.text-link { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .try.part { border: 1px solid var(--line); background: #fff; } .with-icon { display: flex; align-items: center; gap: 10px; }
@@ -296,7 +296,7 @@ a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14p
 .buy-list { display: grid; } .buy-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); } .buy-text { display: grid; flex: 1; min-width: 0; } .buy-list .link { flex: none; padding: 0 16px; } .buy-list li:first-child { border-top: 0; } .trial { display: grid; gap: 12px; } .form .trial .btn + .btn { margin-top: 0; }
 
 /* 상점 첫 화면: 큰 사진과 두 가지 길 (2026-12-17) */
-.store .logo, .brand .logo { background: none; padding: 0; height: 36px; border-radius: 0; } .store-top .logo path { fill: #fff; } .brand .logo path { fill: var(--navy); } .store-top .logo circle, .brand .logo circle { fill: #5FA8FF; }
+.store .logo, .brand .logo { background: none; padding: 0; height: 26px; border-radius: 0; } .store-top .logo path { fill: #fff; } .brand .logo path { fill: var(--navy); } .store-top .logo circle, .brand .logo circle { fill: #5FA8FF; }
 .home-wide { margin: 0 calc(50% - 50vw); padding-inline: max(var(--gutter), calc(50vw - 560px + var(--gutter))); }
 .hero { position: relative; display: grid; min-height: min(760px, calc(100svh - 70px)); align-content: start; padding-block: 44px; background: var(--navy); color: #fff; overflow: hidden; }
 .hero picture { position: absolute; inset: 0; } .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; } .hero-text { position: relative; display: grid; gap: 18px; justify-items: start; }
@@ -308,4 +308,4 @@ a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14p
 .talk-bar { position: sticky; bottom: 0; z-index: 8; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); } .talk-bar .btn { min-height: 48px; } .store .main:has(.talk-bar) { padding-bottom: 0; }
 @media (min-width: 700px) { .hero { align-content: center; } .hero img { object-position: 70% 60%; } .hero-text { max-width: 560px; } .ways { grid-template-columns: 1fr 1fr; gap: 24px; } .way { padding: 40px; } .make ol { grid-template-columns: repeat(4, 1fr); } .two-ways, .make { padding-block: 96px; } .home-body { padding-top: 96px; } .talk-bar { display: none; } .store .main:has(.talk-bar) { padding-bottom: 64px; } }
 @media (min-width: 700px) and (max-width: 1099px) { .hero { align-content: start; padding-block: 48px; } .hero-text { max-width: 52%; gap: 14px; } .hero p { max-width: 20em; } }
-@media (max-width: 400px) { .store-top .logo { height: 32px; } }
+@media (max-width: 400px) { .store-top .logo { height: 24px; padding: 0; } }

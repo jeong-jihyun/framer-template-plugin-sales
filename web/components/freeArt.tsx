@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 // 무료 부품 60개의 그림. 모두 직접 그렸고 회사 로고는 없다. 바탕색은 쓰임새마다 같다.
-const Y = "#FFE57A", INK = "#24281C", W = "#fff", G = "#3D5A12", M = "#86B233", L = "#DFF3AE", O = "#E8710A", P = "#FFC894", GR = "#C9CEBB";
+const Y = "#FFE57A", INK = "#14212F", W = "#fff", G = "#1B4A8A", M = "#4E8DDE", L = "#CFE2FA", O = "#E8710A", P = "#FFC894", GR = "#C2CDD9";
 const c = (x: number, y: number, r: number, f: string) => <circle cx={x} cy={y} r={r} fill={f} />;
 const b = (x: number, y: number, w: number, h: number, rx: number, f: string) => <rect x={x} y={y} width={w} height={h} rx={rx} fill={f} />;
 const s = (d: string, f: string, w = 4) => <path d={d} fill="none" stroke={f} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
@@ -8,7 +8,7 @@ const p = (d: string, f: string) => <path d={d} fill={f} />;
 const t = (x: number, y: number, size: number, f: string, text: string) => <text x={x} y={y} fontSize={size} fontWeight="800" fill={f} textAnchor="middle" fontFamily="Pretendard, sans-serif">{text}</text>;
 const star = (x: number, y: number, k: number, f: string) => <path d="M0-10l3 6.300 6.800.8-5 4.700 1.300 6.800L0 5.300l-6.100 3.300 1.300-6.800-5-4.700 6.800-.8z" transform={`translate(${x} ${y}) scale(${k})`} fill={f} />;
 const paper = b(14, 10, 36, 44, 6, W);
-const BG = { shop: ["#E9F8C4", "#BFE07A"], menu: ["#FFF0A8", "#FFD84A"], trust: ["#5E8A1E", "#3D5A12"], ask: ["#3B4130", "#24281C"], event: ["#FF9A45", "#E8710A"], handy: ["#F7F8F0", "#DADFC9"], trade: ["#FFE0C2", "#FFB876"] } as const;
+const BG = { shop: ["#E3EEFC", "#A9CBF5"], menu: ["#FFF0A8", "#FFD84A"], trust: ["#2B69BF", "#1B4A8A"], ask: ["#33414F", "#14212F"], event: ["#FF9A45", "#E8710A"], handy: ["#F5F8FB", "#D3DDE8"], trade: ["#FFE0C2", "#FFB876"] } as const;
 const GROUPS: [keyof typeof BG, Record<string, ReactNode>][] = [
   ["shop", {
     "open-now": <>{b(10, 18, 44, 28, 8, W)}{s("M20 18l12-9 12 9", INK, 3)}{c(20, 32, 4.5, M)}{s("M30 28h16M30 36h10", INK)}</>,
