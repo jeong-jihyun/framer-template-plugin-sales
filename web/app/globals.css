@@ -287,3 +287,4 @@ a.plug { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14p
 .pack-list li > a { flex: 1 1 0; }
 .plug-find { display: grid; gap: 12px; margin-bottom: 14px; } .plug-find + .filters { margin-bottom: 16px; } @media (min-width: 600px) { .plug-find { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } } .btn.more { display: block; width: fit-content; margin: 20px auto 0; text-align: center; } button.text-link { border: 0; padding: 0; background: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .try.part { border: 1px solid var(--line); background: #fff; } .with-icon { display: flex; align-items: center; gap: 10px; }
+.pair:has(.with-icon) { align-items: center; } .pair:has(.with-icon) > b { flex: none; white-space: nowrap; } .with-icon { min-width: 0; }
